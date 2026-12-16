@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3307/ins_atheletes
+    username: macboot
+    password: mac1234
+  jpa:
+    hibernate:
+      ddl-auto: none

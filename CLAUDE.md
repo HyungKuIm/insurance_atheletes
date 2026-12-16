@@ -1,0 +1,42 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project state
+
+An admin site for members and pro athletes, plus their insurance (package `com.oraclejava.insurance_atheletes`). The DB already has many tables (`athletes`, `insurance_policies`, `insurance_claims`, `injuries`, ...). Only `users` is mapped so far, as the member list at `/admin/users`. Login and Spring Security are deliberately not added yet. Note that the project name uses the spelling "atheletes", in the package, the DB name and the artifact. Keep that spelling for consistency.
+
+## Architecture conventions
+
+- Layers per feature: `entity` → `repository` (Spring Data JPA) → `service` (an interface plus a `*ServiceImpl` with `@Transactional(readOnly = true)`) → `controller` (`@Controller` returning Thymeleaf views under `/admin/...`).
+- Entities map existing tables. Inspect the real schema first, e.g. `SHOW CREATE TABLE x`, and match the column names (for example `users.create_at`, not `created_at`).
+- Paging: the UI uses 1-based `page`, and the service converts to 0-based `PageRequest`. Lists show 10 rows per page, and the controller computes 10-page number blocks (`startPage` / `endPage`). Follow `UserController` + `templates/admin/users/list.html`.
+- Admin layout without the layout dialect: every page composes `fragments/head :: head('Title')`, `fragments/header :: header` and `fragments/sidebar :: sidebar('menuKey')` inside `.admin-wrapper` / `.admin-content` (styles in `static/css/admin.css`). The `menuKey` highlights the sidebar item. Add new menu entries in `fragments/sidebar.html`. Pages must load `bootstrap.bundle.min.js` for the mobile offcanvas sidebar.
+
+## Stack
+
+- Java 17 (Gradle toolchain), Spring Boot 4.2.0, Gradle 9.9.4 wrapper
+- Spring Web MVC + Thymeleaf for server-rendered pages. There is no separate frontend build.
+- Spring Data JPA on MySQL (`mysql-connector-j`)
+- Lombok (compile-only, with an annotation processor)
+- WebJars for frontend assets: jQuery 4.0.0, Bootstrap 5.3.8, Font Awesome 6.7.2, plus `webjars-locator-lite`. Because of the locator, templates reference assets without versions, e.g. `/webjars/bootstrap/css/bootstrap.min.css`.
+
+## Commands
+
+On Windows use `gradlew.bat` (or `./gradlew` in Git Bash).
+
+```
+./gradlew bootRun                     # run the app (http://localhost:8080)
+./gradlew build                       # compile + test + package jar
+./gradlew test                        # run all tests (JUnit 5)
+./gradlew test --tests "com.oraclejava.insurance_atheletes.InsuranceAtheletesApplicationTests"
+./gradlew test --tests "*SomeTest.someMethod"   # single test method
+```
+
+## Database
+
+Configuration lives in `src/main/resources/application.yml`. `application.properties` holds only the app name.
+
+- MySQL at `localhost:3307` (a non-default port), schema `ins_atheletes`
+- `spring.jpa.hibernate.ddl-auto: none` means Hibernate will **not** create or alter tables. The schema must already exist in MySQL and match the entities. Any new entity needs its table created manually (or through a migration tool, if one is added).
+- `@SpringBootTest` tests (including `contextLoads`) start the full context and therefore need that MySQL instance running. `@WebMvcTest` slices run without a DB. `@DataJpaTest` tries to swap in an embedded DB by default, but none (such as H2) is on the classpath. So it will fail unless you add one or use `@AutoConfigureTestDatabase(replace = NONE)` against MySQL.

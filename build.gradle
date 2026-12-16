@@ -1,0 +1,42 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.oraclejava'
+version = '0.0.1-SNAPSHOT'
+description = 'insurance_atheletes'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.projectlombok:lombok'
+    annotationProcessor("org.projectlombok:lombok")
+
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    implementation("org.webjars:jquery:4.0.0")
+    implementation("org.webjars:bootstrap:5.3.8")
+    implementation("org.webjars:font-awesome:6.7.2")
+
+    implementation("org.webjars:webjars-locator-lite")
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

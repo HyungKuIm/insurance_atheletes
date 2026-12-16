@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  관리자 좌측 메뉴: th:replace="~{fragments/sidebar :: sidebar('users')}"
+  menu 파라미터 값과 일치하는 항목이 활성화됩니다.
+  데스크톱(lg 이상)에서는 고정 사이드바, 모바일에서는 offcanvas로 동작합니다.
+-->
+<nav th:fragment="sidebar(menu)" id="adminSidebar"
+     class="admin-sidebar offcanvas-lg offcanvas-start bg-body-tertiary border-end" tabindex="-1">
+    <div class="offcanvas-header d-lg-none">
+        <h5 class="offcanvas-title">메뉴</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+                data-bs-target="#adminSidebar" aria-label="닫기"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column p-0 pt-lg-3">
+        <h6 class="sidebar-heading px-3 mt-2 mb-1 text-body-secondary text-uppercase">회원</h6>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${menu == 'users'} ? 'active'" th:href="@{/admin/users}">
+                    <i class="fa-solid fa-users fa-fw me-2"></i> 회원 관리
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${menu == 'athletes'} ? 'active'" href="#">
+                    <i class="fa-solid fa-person-running fa-fw me-2"></i> 프로선수 관리
+                </a>
+            </li>
+        </ul>
+
+        <h6 class="sidebar-heading px-3 mt-4 mb-1 text-body-secondary text-uppercase">보험</h6>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${menu == 'policies'} ? 'active'" href="#">
+                    <i class="fa-solid fa-file-contract fa-fw me-2"></i> 보험 계약
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${menu == 'claims'} ? 'active'" href="#">
+                    <i class="fa-solid fa-file-invoice-dollar fa-fw me-2"></i> 보험금 청구
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${menu == 'injuries'} ? 'active'" href="#">
+                    <i class="fa-solid fa-kit-medical fa-fw me-2"></i> 부상/재활
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>
+</body>
+</html>

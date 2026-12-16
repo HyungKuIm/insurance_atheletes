@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- 관리자 상단 바: th:replace="~{fragments/header :: header}" -->
+<header th:fragment="header" class="admin-header navbar navbar-dark bg-dark px-3">
+    <div class="d-flex align-items-center">
+        <button class="btn btn-sm btn-outline-light d-lg-none me-2" type="button"
+                data-bs-toggle="offcanvas" data-bs-target="#adminSidebar" aria-label="메뉴 열기">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <a class="navbar-brand fw-bold" th:href="@{/admin}">
+            <i class="fa-solid fa-shield-heart me-1"></i> 선수보험 관리자
+        </a>
+    </div>
+    <div class="d-flex align-items-center text-light small">
+        <!-- TODO: 로그인 기능 추가 후 로그인 사용자 정보/로그아웃으로 교체 -->
+        <span class="me-3"><i class="fa-solid fa-user-shield me-1"></i> 관리자</span>
+        <a href="#" class="btn btn-sm btn-outline-light disabled" aria-disabled="true">
+            <i class="fa-solid fa-right-from-bracket"></i> 로그아웃
+        </a>
+    </div>
+</header>
+</body>
+</html>
