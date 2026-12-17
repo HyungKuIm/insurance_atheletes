@@ -46,6 +46,20 @@ public class User {
     @OneToMany(mappedBy = "user")
     private List<Athlete> athletes = new ArrayList<>();
 
+    /** 관리자 화면에서의 회원 등록. password는 해시된 값이어야 한다. */
+    public static User create(String name, String email, String encodedPassword, String phone,
+                              String role, String status) {
+        User user = new User();
+        user.name = name;
+        user.email = email;
+        user.password = encodedPassword;
+        user.phone = phone;
+        user.role = role;
+        user.status = status;
+        user.createAt = LocalDateTime.now();
+        return user;
+    }
+
     /** 관리자 화면에서의 회원 정보 수정 (비밀번호·가입일·최근 로그인은 대상 아님) */
     public void update(String name, String email, String phone, String role, String status) {
         this.name = name;

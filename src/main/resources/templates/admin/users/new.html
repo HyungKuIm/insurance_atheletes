@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('회원 등록')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-wrapper">
+    <nav th:replace="~{fragments/sidebar :: sidebar('users')}"></nav>
+
+    <main class="admin-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="mb-0"><i class="fa-solid fa-user-plus me-2"></i>회원 등록</h4>
+        </div>
+
+        <form th:action="@{/admin/users/new}" th:object="${form}" method="post" novalidate>
+
+            <div class="alert alert-danger py-2 small" th:if="${#fields.hasAnyErrors()}">
+                <i class="fa-solid fa-circle-exclamation me-1"></i> 입력값을 확인해 주세요.
+            </div>
+
+            <div class="row g-3">
+                <!-- 회원 정보 -->
+                <div class="col-12 col-xl-5">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">
+                            <i class="fa-solid fa-id-card me-1 text-primary"></i> 회원 정보
+                        </div>
+                        <div class="card-body">
+                            <th:block th:replace="~{admin/users/form-fields :: userFields}"></th:block>
+
+                            <div class="row g-3 mt-0">
+                                <div class="col-sm-6">
+                                    <label for="password" class="form-label">비밀번호 <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" th:field="*{password}" th:errorclass="is-invalid"
+                                           autocomplete="new-password" maxlength="64">
+                                    <div class="form-text">8~64자</div>
+                                    <div class="invalid-feedback" th:errors="*{password}"></div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="passwordConfirm" class="form-label">비밀번호 확인 <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" th:field="*{passwordConfirm}" th:errorclass="is-invalid"
+                                           autocomplete="new-password" maxlength="64">
+                                    <div class="invalid-feedback" th:errors="*{passwordConfirm}"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 선수 정보 -->
+                <div class="col-12 col-xl-7">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold">
+                                <i class="fa-solid fa-person-running me-1 text-primary"></i> 선수 정보
+                            </span>
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                       id="athleteToggle" th:field="*{athlete}">
+                                <label class="form-check-label small" for="athleteToggle">선수로 등록</label>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="athleteSection">
+                                <th:block th:replace="~{admin/users/form-fields :: athleteFields}"></th:block>
+                            </div>
+                            <noscript><p class="small text-body-secondary mt-2">'선수로 등록'을 해제하면 선수 항목은 무시됩니다.</p></noscript>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a class="btn btn-outline-secondary" th:href="@{/admin/users}">취소</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> 등록
+                </button>
+            </div>
+        </form>
+    </main>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/user-form.js}"></script>
+</body>
+</html>

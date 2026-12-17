@@ -1,5 +1,6 @@
 package com.oraclejava.insurance_atheletes.service;
 
+import com.oraclejava.insurance_atheletes.dto.UserCreateForm;
 import com.oraclejava.insurance_atheletes.dto.UserUpdateForm;
 import com.oraclejava.insurance_atheletes.entity.Athlete;
 import com.oraclejava.insurance_atheletes.entity.Sport;
@@ -35,6 +36,15 @@ public interface UserService {
      *         이메일 중복, 선수 필수값 누락, 팀-종목 불일치 등
      */
     void updateUser(Long userId, UserUpdateForm form);
+
+    /**
+     * 회원 등록 (비밀번호는 BCrypt로 저장). form.athlete가 true면 선수 정보도 함께 등록한다.
+     *
+     * @return 생성된 회원 ID
+     * @throws com.oraclejava.insurance_atheletes.exception.FieldValidationException
+     *         이메일 중복, 비밀번호 불일치, 선수 필수값 누락, 팀-종목 불일치 등
+     */
+    Long createUser(UserCreateForm form);
 
     /**
      * 삭제를 막는 연관 데이터 설명 목록 (예: "보험 계약 3건"). 비어 있으면 삭제 가능.

@@ -1,5 +1,6 @@
 package com.oraclejava.insurance_atheletes.service;
 
+import com.oraclejava.insurance_atheletes.dto.UserCreateForm;
 import com.oraclejava.insurance_atheletes.dto.UserUpdateForm;
 import com.oraclejava.insurance_atheletes.entity.Athlete;
 import com.oraclejava.insurance_atheletes.entity.Sport;
@@ -18,6 +19,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -36,6 +38,7 @@ public class UserServiceImpl implements UserService {
     private final AthleteRepository athleteRepository;
     private final SportRepository sportRepository;
     private final TeamRepository teamRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public Page<User> getUserList(int page, String keyword) {
@@ -79,6 +82,43 @@ public class UserServiceImpl implements UserService {
             return;
         }
 
+        AthleteRefs refs = validateAthleteFields(form);
+        athleteOpt.get().update(refs.sport(), refs.team(), blankToNull(form.getPosition()),
+                blankToNull(form.getGender()), form.getBirthDate(), form.getDebutDate(),
+                form.getAnnualSalary(), form.getAthleteStatus());
+    }
+
+    @Override
+    @Transactional
+    public Long createUser(UserCreateForm form) {
+        String email = form.getEmail().trim();
+        if (userRepository.existsByEmail(email)) {
+            throw new FieldValidationException("email", "이미 사용 중인 이메일입니다.");
+        }
+        if (!form.getPassword().equals(form.getPasswordConfirm())) {
+            throw new FieldValidationException("passwordConfirm", "비밀번호가 일치하지 않습니다.");
+        }
+        // 선수 항목 검증을 저장 전에 끝내서, 실패 시 회원만 저장되는 일이 없게 한다
+        AthleteRefs refs = form.isAthlete() ? validateAthleteFields(form) : null;
+
+        User user = userRepository.save(User.create(form.getName().trim(), email,
+                passwordEncoder.encode(form.getPassword()), blankToNull(form.getPhone()),
+                form.getRole(), form.getStatus()));
+
+        if (refs != null) {
+            athleteRepository.save(Athlete.create(user, refs.sport(), refs.team(),
+                    blankToNull(form.getPosition()), blankToNull(form.getGender()),
+                    form.getBirthDate(), form.getDebutDate(), form.getAnnualSalary(),
+                    form.getAthleteStatus()));
+        }
+        return user.getUserId();
+    }
+
+    private record AthleteRefs(Sport sport, Team team) {
+    }
+
+    /** 선수 항목의 필수값·종목/팀 일치·날짜 순서 검증 (등록·수정 공통) */
+    private AthleteRefs validateAthleteFields(UserUpdateForm form) {
         if (form.getSportId() == null) {
             throw new FieldValidationException("sportId", "종목을 선택해 주세요.");
         }
@@ -99,9 +139,7 @@ public class UserServiceImpl implements UserService {
                 && form.getDebutDate().isBefore(form.getBirthDate())) {
             throw new FieldValidationException("debutDate", "데뷔일은 생년월일 이후여야 합니다.");
         }
-
-        athleteOpt.get().update(sport, team, blankToNull(form.getPosition()), blankToNull(form.getGender()),
-                form.getBirthDate(), form.getDebutDate(), form.getAnnualSalary(), form.getAthleteStatus());
+        return new AthleteRefs(sport, team);
     }
 
     @Override

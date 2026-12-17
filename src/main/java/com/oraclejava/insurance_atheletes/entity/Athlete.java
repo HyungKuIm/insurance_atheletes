@@ -46,6 +46,15 @@ public class Athlete {
     @JoinColumn(name = "sport_id")
     private Sport sport;
 
+    public static Athlete create(User user, Sport sport, Team team, String position, String gender,
+                                 LocalDate birthDate, LocalDate debutDate,
+                                 BigDecimal annualSalary, AthleteStatus status) {
+        Athlete athlete = new Athlete();
+        athlete.user = user;
+        athlete.update(sport, team, position, gender, birthDate, debutDate, annualSalary, status);
+        return athlete;
+    }
+
     public void update(Sport sport, Team team, String position, String gender,
                        LocalDate birthDate, LocalDate debutDate,
                        BigDecimal annualSalary, AthleteStatus status) {

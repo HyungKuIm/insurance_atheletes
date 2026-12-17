@@ -1,5 +1,6 @@
 package com.oraclejava.insurance_atheletes.controller;
 
+import com.oraclejava.insurance_atheletes.dto.UserCreateForm;
 import com.oraclejava.insurance_atheletes.dto.UserUpdateForm;
 import com.oraclejava.insurance_atheletes.entity.Athlete;
 import com.oraclejava.insurance_atheletes.entity.AthleteStatus;
@@ -55,6 +56,37 @@ public class UserController {
         model.addAttribute("endPage", endPage);
         model.addAttribute("keyword", keyword);
         return "admin/users/list";
+    }
+
+    /** 회원 등록 폼 */
+    @GetMapping("/new")
+    public String createForm(Model model) {
+        model.addAttribute("form", UserCreateForm.empty());
+        addFormOptions(model, true);
+        return "admin/users/new";
+    }
+
+    /** 회원 등록 처리 → 성공 시 등록된 회원의 상세 화면으로 이동 */
+    @PostMapping("/new")
+    public String create(@Valid @ModelAttribute("form") UserCreateForm form,
+                         BindingResult bindingResult,
+                         Model model,
+                         RedirectAttributes redirectAttributes) {
+        if (!bindingResult.hasErrors()) {
+            try {
+                Long userId = userService.createUser(form);
+                redirectAttributes.addAttribute("userId", userId);
+                redirectAttributes.addFlashAttribute("message", "회원이 등록되었습니다.");
+                return "redirect:/admin/users/{userId}";
+            } catch (FieldValidationException e) {
+                bindingResult.rejectValue(e.getField(), "invalid", e.getMessage());
+            }
+        }
+        // 비밀번호는 다시 채워 보내지 않는다
+        form.setPassword(null);
+        form.setPasswordConfirm(null);
+        addFormOptions(model, true);
+        return "admin/users/new";
     }
 
     /** 회원 상세 (선수인 경우 선수 정보·팀·종목 포함). page/keyword는 목록 복귀용 */
@@ -139,14 +171,19 @@ public class UserController {
     private void addEditFormAttributes(Model model, User user, boolean isAthlete, int page, String keyword) {
         model.addAttribute("user", user);
         model.addAttribute("isAthlete", isAthlete);
+        addFormOptions(model, isAthlete);
+        model.addAttribute("page", page);
+        model.addAttribute("keyword", keyword);
+    }
+
+    /** 등록·수정 폼의 선택 목록 */
+    private void addFormOptions(Model model, boolean withAthleteOptions) {
         model.addAttribute("roles", UserUpdateForm.ROLES);
         model.addAttribute("userStatuses", UserUpdateForm.USER_STATUSES);
-        if (isAthlete) {
+        if (withAthleteOptions) {
             model.addAttribute("sports", userService.getSports());
             model.addAttribute("teams", userService.getTeams());
             model.addAttribute("athleteStatuses", AthleteStatus.values());
         }
-        model.addAttribute("page", page);
-        model.addAttribute("keyword", keyword);
     }
 }

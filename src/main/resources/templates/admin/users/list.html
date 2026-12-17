@@ -13,9 +13,12 @@
             <form class="d-flex gap-2" th:action="@{/admin/users}" method="get">
                 <input type="search" name="keyword" class="form-control form-control-sm"
                        placeholder="이름 또는 이메일" th:value="${keyword}">
-                <button type="submit" class="btn btn-sm btn-primary text-nowrap">
+                <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">
                     <i class="fa-solid fa-magnifying-glass"></i> 검색
                 </button>
+                <a class="btn btn-sm btn-primary text-nowrap" th:href="@{/admin/users/new}">
+                    <i class="fa-solid fa-user-plus"></i> 회원 등록
+                </a>
             </form>
         </div>
 

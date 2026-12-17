@@ -11,6 +11,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Page<User> findByNameContainingOrEmailContaining(String name, String email, Pageable pageable);
 
+    boolean existsByEmail(String email);
+
     boolean existsByEmailAndUserIdNot(String email, Long userId);
 
     // ---- 삭제 가능 여부 확인용: 회원을 참조하는 데이터 건수 (엔티티 미매핑 테이블이므로 native query) ----

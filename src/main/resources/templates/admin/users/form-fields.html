@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  회원 등록/수정 공통 입력 항목. th:object="${form}" 인 <form> 안에서 사용.
+    th:replace="~{admin/users/form-fields :: userFields}"
+    th:replace="~{admin/users/form-fields :: athleteFields}"
+  필요 모델: roles, userStatuses / sports, teams, athleteStatuses
+-->
+
+<th:block th:fragment="userFields">
+    <div class="mb-3">
+        <label for="name" class="form-label">이름 <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" th:field="*{name}" th:errorclass="is-invalid" maxlength="100">
+        <div class="invalid-feedback" th:errors="*{name}"></div>
+    </div>
+    <div class="mb-3">
+        <label for="email" class="form-label">이메일 <span class="text-danger">*</span></label>
+        <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid" maxlength="255">
+        <div class="invalid-feedback" th:errors="*{email}"></div>
+    </div>
+    <div class="mb-3">
+        <label for="phone" class="form-label">연락처</label>
+        <input type="tel" class="form-control" th:field="*{phone}" th:errorclass="is-invalid"
+               placeholder="010-0000-0000" maxlength="20">
+        <div class="invalid-feedback" th:errors="*{phone}"></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-6">
+            <label for="role" class="form-label">권한 <span class="text-danger">*</span></label>
+            <select class="form-select" th:field="*{role}" th:errorclass="is-invalid">
+                <option th:each="r : ${roles}" th:value="${r.key}" th:text="${r.value}">일반</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{role}"></div>
+        </div>
+        <div class="col-6">
+            <label for="status" class="form-label">상태 <span class="text-danger">*</span></label>
+            <select class="form-select" th:field="*{status}" th:errorclass="is-invalid">
+                <option th:each="s : ${userStatuses}" th:value="${s.key}" th:text="${s.value}">활성</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{status}"></div>
+        </div>
+    </div>
+</th:block>
+
+<th:block th:fragment="athleteFields">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label for="sportId" class="form-label">종목 <span class="text-danger">*</span></label>
+            <select class="form-select" th:field="*{sportId}" th:errorclass="is-invalid">
+                <option value="">선택</option>
+                <option th:each="s : ${sports}" th:value="${s.sportId}" th:text="${s.sportName}">축구</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{sportId}"></div>
+        </div>
+        <div class="col-md-6">
+            <label for="teamId" class="form-label">소속 팀 <span class="text-danger">*</span></label>
+            <select class="form-select" th:field="*{teamId}" th:errorclass="is-invalid">
+                <option value="">선택</option>
+                <option th:each="t : ${teams}" th:value="${t.teamId}"
+                        th:attr="data-sport=${t.sport.sportId}"
+                        th:text="${t.teamName} + ' (' + ${t.region} + ')'">서울 FC</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{teamId}"></div>
+        </div>
+        <div class="col-md-6">
+            <label for="position" class="form-label">포지션</label>
+            <input type="text" class="form-control" th:field="*{position}" th:errorclass="is-invalid" maxlength="100">
+            <div class="invalid-feedback" th:errors="*{position}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label d-block">성별</label>
+            <div class="form-check form-check-inline mt-1">
+                <input class="form-check-input" type="radio" th:field="*{gender}" value="M" th:errorclass="is-invalid">
+                <label class="form-check-label" th:for="${#ids.prev('gender')}">남</label>
+            </div>
+            <div class="form-check form-check-inline mt-1">
+                <input class="form-check-input" type="radio" th:field="*{gender}" value="F" th:errorclass="is-invalid">
+                <label class="form-check-label" th:for="${#ids.prev('gender')}">여</label>
+            </div>
+            <div class="invalid-feedback d-block" th:errors="*{gender}"></div>
+        </div>
+        <div class="col-md-6">
+            <label for="birthDate" class="form-label">생년월일</label>
+            <input type="date" class="form-control" th:field="*{birthDate}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{birthDate}"></div>
+        </div>
+        <div class="col-md-6">
+            <label for="debutDate" class="form-label">데뷔일</label>
+            <input type="date" class="form-control" th:field="*{debutDate}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{debutDate}"></div>
+        </div>
+        <div class="col-md-6">
+            <label for="annualSalary" class="form-label">연봉 (원)</label>
+            <input type="number" class="form-control" th:field="*{annualSalary}" th:errorclass="is-invalid"
+                   min="0" step="any">
+            <div class="invalid-feedback" th:errors="*{annualSalary}"></div>
+        </div>
+        <div class="col-md-6">
+            <label for="athleteStatus" class="form-label">선수 상태 <span class="text-danger">*</span></label>
+            <select class="form-select" th:field="*{athleteStatus}" th:errorclass="is-invalid">
+                <option value="">선택</option>
+                <option th:each="st : ${athleteStatuses}" th:value="${st}" th:text="${st}">ACTIVE</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{athleteStatus}"></div>
+        </div>
+    </div>
+</th:block>
+
+</body>
+</html>
