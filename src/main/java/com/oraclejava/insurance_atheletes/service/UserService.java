@@ -1,9 +1,13 @@
 package com.oraclejava.insurance_atheletes.service;
 
+import com.oraclejava.insurance_atheletes.dto.UserUpdateForm;
 import com.oraclejava.insurance_atheletes.entity.Athlete;
+import com.oraclejava.insurance_atheletes.entity.Sport;
+import com.oraclejava.insurance_atheletes.entity.Team;
 import com.oraclejava.insurance_atheletes.entity.User;
 import org.springframework.data.domain.Page;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UserService {
@@ -23,4 +27,18 @@ public interface UserService {
 
     /** 회원에 연결된 선수 정보(팀·종목 포함). 선수가 아닌 회원(관리자 등)은 empty */
     Optional<Athlete> getAthleteByUserId(Long userId);
+
+    /**
+     * 회원 정보 수정. 선수로 등록된 회원이면 선수 정보도 함께 수정한다.
+     *
+     * @throws com.oraclejava.insurance_atheletes.exception.FieldValidationException
+     *         이메일 중복, 선수 필수값 누락, 팀-종목 불일치 등
+     */
+    void updateUser(Long userId, UserUpdateForm form);
+
+    /** 수정 폼의 종목 선택 목록 */
+    List<Sport> getSports();
+
+    /** 수정 폼의 팀 선택 목록 (종목 포함) */
+    List<Team> getTeams();
 }

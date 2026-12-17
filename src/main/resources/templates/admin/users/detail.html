@@ -13,9 +13,20 @@
                 <i class="fa-solid fa-user me-2"></i>회원 상세
                 <small class="text-body-secondary fs-6 ms-1" th:text="'#' + ${user.userId}">#1</small>
             </h4>
-            <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/users(page=${page}, keyword=${keyword})}">
-                <i class="fa-solid fa-list"></i> 목록
-            </a>
+            <div class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/users(page=${page}, keyword=${keyword})}">
+                    <i class="fa-solid fa-list"></i> 목록
+                </a>
+                <a class="btn btn-sm btn-primary"
+                   th:href="@{/admin/users/{id}/edit(id=${user.userId}, page=${page}, keyword=${keyword})}">
+                    <i class="fa-solid fa-pen"></i> 수정
+                </a>
+            </div>
+        </div>
+
+        <div class="alert alert-success alert-dismissible fade show py-2 small" role="alert" th:if="${message}">
+            <i class="fa-solid fa-circle-check me-1"></i> <span th:text="${message}">수정되었습니다.</span>
+            <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="닫기"></button>
         </div>
 
         <div class="row g-3">

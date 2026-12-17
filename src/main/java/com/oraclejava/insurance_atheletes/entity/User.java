@@ -45,4 +45,13 @@ public class User {
 
     @OneToMany(mappedBy = "user")
     private List<Athlete> athletes = new ArrayList<>();
+
+    /** 관리자 화면에서의 회원 정보 수정 (비밀번호·가입일·최근 로그인은 대상 아님) */
+    public void update(String name, String email, String phone, String role, String status) {
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
+        this.role = role;
+        this.status = status;
+    }
 }

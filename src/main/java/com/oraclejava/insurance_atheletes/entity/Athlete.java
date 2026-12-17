@@ -45,4 +45,17 @@ public class Athlete {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sport_id")
     private Sport sport;
+
+    public void update(Sport sport, Team team, String position, String gender,
+                       LocalDate birthDate, LocalDate debutDate,
+                       BigDecimal annualSalary, AthleteStatus status) {
+        this.sport = sport;
+        this.team = team;
+        this.position = position;
+        this.gender = gender;
+        this.birthDate = birthDate;
+        this.debutDate = debutDate;
+        this.annualSalary = annualSalary;
+        this.status = status;
+    }
 }
