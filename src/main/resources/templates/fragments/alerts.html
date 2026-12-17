@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  flash 메시지 표시: th:replace="~{fragments/alerts :: flash}"
+  컨트롤러에서 addFlashAttribute("message", ...) 또는 ("errorMessage", ...) 로 전달
+-->
+<th:block th:fragment="flash">
+    <div class="alert alert-success alert-dismissible fade show py-2 small" role="alert" th:if="${message}">
+        <i class="fa-solid fa-circle-check me-1"></i> <span th:text="${message}">완료되었습니다.</span>
+        <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="닫기"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show py-2 small" role="alert" th:if="${errorMessage}">
+        <i class="fa-solid fa-circle-exclamation me-1"></i> <span th:text="${errorMessage}">오류가 발생했습니다.</span>
+        <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="닫기"></button>
+    </div>
+</th:block>
+</body>
+</html>
