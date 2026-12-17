@@ -5,12 +5,14 @@ import com.oraclejava.insurance_atheletes.entity.Athlete;
 import com.oraclejava.insurance_atheletes.entity.Sport;
 import com.oraclejava.insurance_atheletes.entity.Team;
 import com.oraclejava.insurance_atheletes.entity.User;
+import com.oraclejava.insurance_atheletes.exception.DeleteNotAllowedException;
 import com.oraclejava.insurance_atheletes.exception.FieldValidationException;
 import com.oraclejava.insurance_atheletes.repository.AthleteRepository;
 import com.oraclejava.insurance_atheletes.repository.SportRepository;
 import com.oraclejava.insurance_atheletes.repository.TeamRepository;
 import com.oraclejava.insurance_atheletes.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -99,6 +102,44 @@ public class UserServiceImpl implements UserService {
 
         athleteOpt.get().update(sport, team, blankToNull(form.getPosition()), blankToNull(form.getGender()),
                 form.getBirthDate(), form.getDebutDate(), form.getAnnualSalary(), form.getAthleteStatus());
+    }
+
+    @Override
+    public List<String> getDeleteBlockers(Long userId) {
+        List<String> blockers = new ArrayList<>();
+        addBlocker(blockers, "보험 계약", userRepository.countInsurancePolicies(userId));
+        addBlocker(blockers, "부상 기록", userRepository.countInjuries(userId));
+        addBlocker(blockers, "상담 이력", userRepository.countConsultations(userId));
+        addBlocker(blockers, "이탈방지 조치 담당", userRepository.countRetentionActionsAsManager(userId));
+        return blockers;
+    }
+
+    @Override
+    @Transactional
+    public void deleteUser(Long userId) {
+        User user = getUser(userId);
+
+        List<String> blockers = getDeleteBlockers(userId);
+        if (!blockers.isEmpty()) {
+            throw new DeleteNotAllowedException(
+                    "연관 데이터가 있어 삭제할 수 없습니다: " + String.join(", ", blockers));
+        }
+
+        // athletes.user_id → users FK 이므로 선수 정보를 먼저 삭제
+        athleteRepository.findByUserIdWithTeamAndSport(userId).ifPresent(athleteRepository::delete);
+        userRepository.delete(user);
+        try {
+            // 위에서 확인하지 못한 FK(신규 테이블 등)에 걸리면 여기서 예외 → 트랜잭션 롤백
+            userRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new DeleteNotAllowedException("다른 데이터에서 참조 중인 회원이라 삭제할 수 없습니다.");
+        }
+    }
+
+    private static void addBlocker(List<String> blockers, String label, long count) {
+        if (count > 0) {
+            blockers.add(label + " " + count + "건");
+        }
     }
 
     @Override

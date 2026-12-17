@@ -4,6 +4,7 @@ import com.oraclejava.insurance_atheletes.dto.UserUpdateForm;
 import com.oraclejava.insurance_atheletes.entity.Athlete;
 import com.oraclejava.insurance_atheletes.entity.AthleteStatus;
 import com.oraclejava.insurance_atheletes.entity.User;
+import com.oraclejava.insurance_atheletes.exception.DeleteNotAllowedException;
 import com.oraclejava.insurance_atheletes.exception.FieldValidationException;
 import com.oraclejava.insurance_atheletes.service.UserService;
 import jakarta.validation.Valid;
@@ -14,6 +15,9 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/admin/users")
@@ -30,6 +34,14 @@ public class UserController {
                        @RequestParam(required = false) String keyword,
                        Model model) {
         Page<User> users = userService.getUserList(page, keyword);
+
+        // 마지막 페이지의 회원을 삭제한 경우 등, 범위를 벗어난 페이지는 마지막 페이지로 이동
+        if (users.isEmpty() && page > 1 && users.getTotalPages() > 0) {
+            return "redirect:" + UriComponentsBuilder.fromPath("/admin/users")
+                    .queryParam("page", users.getTotalPages())
+                    .queryParamIfPresent("keyword", Optional.ofNullable(keyword))
+                    .encode().toUriString();
+        }
 
         int current = users.getNumber() + 1;
         int totalPages = Math.max(users.getTotalPages(), 1);
@@ -53,9 +65,31 @@ public class UserController {
                          Model model) {
         model.addAttribute("user", userService.getUser(userId));
         model.addAttribute("athlete", userService.getAthleteByUserId(userId).orElse(null));
+        model.addAttribute("deleteBlockers", userService.getDeleteBlockers(userId));
         model.addAttribute("page", page);
         model.addAttribute("keyword", keyword);
         return "admin/users/detail";
+    }
+
+    /** 회원 삭제 → 성공 시 목록, 연관 데이터가 있으면 상세 화면에 오류 표시 */
+    @PostMapping("/{userId}/delete")
+    public String delete(@PathVariable Long userId,
+                         @RequestParam(defaultValue = "1") int page,
+                         @RequestParam(required = false) String keyword,
+                         RedirectAttributes redirectAttributes) {
+        redirectAttributes.addAttribute("page", page);
+        if (keyword != null) {
+            redirectAttributes.addAttribute("keyword", keyword);
+        }
+        try {
+            userService.deleteUser(userId);
+            redirectAttributes.addFlashAttribute("message", "회원(#" + userId + ")이 삭제되었습니다.");
+            return "redirect:/admin/users";
+        } catch (DeleteNotAllowedException e) {
+            redirectAttributes.addAttribute("userId", userId);
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/admin/users/{userId}";
+        }
     }
 
     /** 회원 정보 수정 폼 */

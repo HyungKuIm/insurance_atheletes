@@ -19,6 +19,8 @@
             </form>
         </div>
 
+        <th:block th:replace="~{fragments/alerts :: flash}"></th:block>
+
         <div class="card shadow-sm">
             <div class="card-header bg-white small text-body-secondary">
                 총 <strong class="text-body" th:text="${#numbers.formatInteger(users.totalElements, 1, 'COMMA')}">0</strong>명

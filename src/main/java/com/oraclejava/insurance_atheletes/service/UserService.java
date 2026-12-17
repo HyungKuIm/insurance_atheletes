@@ -36,6 +36,18 @@ public interface UserService {
      */
     void updateUser(Long userId, UserUpdateForm form);
 
+    /**
+     * 삭제를 막는 연관 데이터 설명 목록 (예: "보험 계약 3건"). 비어 있으면 삭제 가능.
+     */
+    List<String> getDeleteBlockers(Long userId);
+
+    /**
+     * 회원 물리 삭제 (선수 정보가 있으면 함께 삭제). 연관 데이터가 있으면 삭제하지 않는다.
+     *
+     * @throws com.oraclejava.insurance_atheletes.exception.DeleteNotAllowedException 연관 데이터 존재
+     */
+    void deleteUser(Long userId);
+
     /** 수정 폼의 종목 선택 목록 */
     List<Sport> getSports();
 
