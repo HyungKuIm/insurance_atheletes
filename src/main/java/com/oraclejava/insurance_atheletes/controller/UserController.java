@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -38,5 +39,18 @@ public class UserController {
         model.addAttribute("endPage", endPage);
         model.addAttribute("keyword", keyword);
         return "admin/users/list";
+    }
+
+    /** 회원 상세 (선수인 경우 선수 정보·팀·종목 포함). page/keyword는 목록 복귀용 */
+    @GetMapping("/{userId}")
+    public String detail(@PathVariable Long userId,
+                         @RequestParam(defaultValue = "1") int page,
+                         @RequestParam(required = false) String keyword,
+                         Model model) {
+        model.addAttribute("user", userService.getUser(userId));
+        model.addAttribute("athlete", userService.getAthleteByUserId(userId).orElse(null));
+        model.addAttribute("page", page);
+        model.addAttribute("keyword", keyword);
+        return "admin/users/detail";
     }
 }

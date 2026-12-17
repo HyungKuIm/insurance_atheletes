@@ -72,3 +72,14 @@ body {
 .table td {
     font-size: .875rem;
 }
+
+.detail-list dt {
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+}
+
+.detail-list dd {
+    font-size: .9rem;
+    margin-bottom: .75rem;
+}

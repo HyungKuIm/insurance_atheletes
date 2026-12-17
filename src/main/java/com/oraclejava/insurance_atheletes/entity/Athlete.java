@@ -1,0 +1,48 @@
+package com.oraclejava.insurance_atheletes.entity;
+
+
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "athletes")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Athlete {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long athleteId;
+
+    private LocalDate birthDate;
+
+    private String gender;
+
+    private String position;
+
+    private LocalDate debutDate;
+
+    private BigDecimal annualSalary;
+
+    /** DB 컬럼명이 'athelte_status'(오타)로 되어 있어 명시적으로 매핑 */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "athelte_status")
+    private AthleteStatus status;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "team_id")
+    private Team team;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sport_id")
+    private Sport sport;
+}
