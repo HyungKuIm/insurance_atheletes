@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('보험금 청구 관리')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-wrapper">
+    <nav th:replace="~{fragments/sidebar :: sidebar('claims')}"></nav>
+
+    <main class="admin-content">
+        <h4 class="mb-3"><i class="fa-solid fa-file-invoice-dollar me-2"></i>보험금 청구 관리</h4>
+
+        <th:block th:replace="~{fragments/alerts :: flash}"></th:block>
+
+        <!-- 상태별 건수 (전체 기준, 클릭하면 해당 상태로 검색) -->
+        <div class="row g-3 mb-3" th:with="st=${cond.status?.name()}">
+            <div class="col-6 col-md-4 col-xl-2">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${st == null} ? 'stat-selected'" th:href="@{/admin/claims(sportId=${cond.sportId})}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">전체 청구</span><i class="fa-solid fa-file-invoice-dollar text-body-secondary"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.total, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${st == 'SUBMITTED'} ? 'stat-selected'" th:href="@{/admin/claims(status='SUBMITTED', sportId=${cond.sportId})}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">접수 대기</span><i class="fa-solid fa-inbox text-warning"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.submitted, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${st == 'REVIEWING'} ? 'stat-selected'" th:href="@{/admin/claims(status='REVIEWING', sportId=${cond.sportId})}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">심사중</span><i class="fa-solid fa-magnifying-glass text-primary"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.reviewing, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${st == 'APPROVED'} ? 'stat-selected'" th:href="@{/admin/claims(status='APPROVED', sportId=${cond.sportId})}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">승인</span><i class="fa-solid fa-circle-check text-info"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.approved, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${st == 'PAID'} ? 'stat-selected'" th:href="@{/admin/claims(status='PAID', sportId=${cond.sportId})}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">지급완료</span><i class="fa-solid fa-hand-holding-dollar text-success"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.paid, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${st == 'REJECTED'} ? 'stat-selected'" th:href="@{/admin/claims(status='REJECTED', sportId=${cond.sportId})}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">반려/보완</span><i class="fa-solid fa-rotate-left text-danger"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.rejected, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 검색 조건 -->
+        <form class="card shadow-sm mb-3" th:action="@{/admin/claims}" th:object="${cond}" method="get">
+            <div class="card-body">
+                <div class="row g-2 align-items-end">
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label for="status" class="form-label small mb-1">청구 상태</label>
+                        <select class="form-select form-select-sm" th:field="*{status}">
+                            <option value="">전체</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}">지급완료</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label for="sportId" class="form-label small mb-1">종목</label>
+                        <select class="form-select form-select-sm" th:field="*{sportId}">
+                            <option value="">전체</option>
+                            <option th:each="s : ${sports}" th:value="${s.sportId}" th:text="${s.sportName}">축구</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4 col-xl-4">
+                        <label for="keyword" class="form-label small mb-1">통합 검색 (선수명 / 청구번호 / 부상명)</label>
+                        <input type="search" class="form-control form-control-sm" th:field="*{keyword}"
+                               placeholder="예: 홍길동, CL-0000001, 인대 손상">
+                    </div>
+                    <div class="col-12 col-md-2 col-xl-auto d-flex gap-2">
+                        <button type="submit" class="btn btn-sm btn-primary text-nowrap flex-fill">
+                            <i class="fa-solid fa-magnifying-glass"></i> 검색
+                        </button>
+                        <a class="btn btn-sm btn-outline-secondary text-nowrap" th:href="@{/admin/claims}"
+                           title="조건 초기화"><i class="fa-solid fa-rotate-left"></i></a>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- 청구 목록 -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white small text-body-secondary">
+                검색 결과 <strong class="text-body" th:text="${#numbers.formatInteger(nav.totalElements, 1, 'COMMA')}">0</strong>건
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>청구번호 / 접수일</th>
+                        <th>선수명</th>
+                        <th>부상명</th>
+                        <th class="text-end">청구금액</th>
+                        <th class="text-center">상태</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${claims.content}" th:with="a=${c.policies.athlete}, i=${c.injuries}">
+                        <td>
+                            <a class="fw-semibold text-nowrap text-decoration-none d-block" th:text="${c.claimNumber} ?: '-'"
+                               th:href="@{/admin/claims/{id}(id=${c.claimId}, keyword=${cond.keyword}, status=${cond.status}, sportId=${cond.sportId}, page=${nav.currentPage})}">CL-0000001</a>
+                            <small class="text-body-secondary" th:text="${#temporals.format(c.claimDate, 'yyyy-MM-dd')}">2026-01-01</small>
+                        </td>
+                        <td>
+                            <a class="text-decoration-none" th:text="${a.user.name}"
+                               th:href="@{/admin/atheletes/{id}(id=${a.athleteId})}" title="선수 상세 보기">홍길동</a>
+                            <div class="small text-body-secondary" th:text="${a.sport?.sportName} ?: ''">축구</div>
+                        </td>
+                        <td>
+                            <span th:text="${i.injuryType}">인대 손상</span>
+                            <small class="text-body-secondary" th:text="'· ' + ${i.body_part}">· 발목</small>
+                            <div class="small text-body-secondary"
+                                 th:text="'부상일 ' + ${#temporals.format(i.injuryDate, 'yyyy-MM-dd')}">부상일 2026-01-01</div>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <span th:text="${c.claimAmount != null} ? ${#numbers.formatDecimal(c.claimAmount, 1, 'COMMA', 0, 'POINT')} + ' 원' : '-'">1,000,000 원</span>
+                            <div class="small text-body-secondary"
+                                 th:if="${c.approvedAmount != null and c.claimStatus?.name() != 'REJECTED'}"
+                                 th:text="'승인 ' + ${#numbers.formatDecimal(c.approvedAmount, 1, 'COMMA', 0, 'POINT')} + ' 원'">승인 1,000,000 원</div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge" th:if="${c.claimStatus != null}"
+                                  th:classappend="${c.claimStatus.badge}" th:text="${c.claimStatus.label}">지급완료</span>
+                            <div class="small text-body-secondary" th:if="${c.claimStatus?.name() == 'REJECTED' and c.rejectionReason != null}"
+                                 th:text="${c.rejectionReason}">보장조건 불충족</div>
+                        </td>
+                    </tr>
+                    <tr th:if="${claims.empty}">
+                        <td colspan="5" class="text-center text-body-secondary py-5">검색 조건에 맞는 청구가 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <nav th:replace="~{fragments/pagination :: pagination(${nav})}"></nav>
+    </main>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

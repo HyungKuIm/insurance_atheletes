@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('보험금 청구 상세')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-wrapper"
+     th:with="c=${d.claim}, p=${d.claim.policies}, a=${d.claim.policies.athlete}, i=${d.claim.injuries}, cov=${d.claim.items}">
+    <nav th:replace="~{fragments/sidebar :: sidebar('claims')}"></nav>
+
+    <main class="admin-content">
+        <!-- 제목 -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="mb-0">
+                <i class="fa-solid fa-file-invoice-dollar me-2"></i>보험금 청구 상세
+                <span class="fs-6 ms-1 text-body-secondary" th:text="${c.claimNumber}">CL-0000001</span>
+                <span class="badge fs-6 align-middle ms-1" th:if="${c.claimStatus != null}"
+                      th:classappend="${c.claimStatus.badge}" th:text="${c.claimStatus.label}">지급완료</span>
+            </h4>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-sm btn-outline-secondary"
+                   th:href="@{/admin/claims(keyword=${cond.keyword}, status=${cond.status}, sportId=${cond.sportId}, page=${cond.page})}">
+                    <i class="fa-solid fa-list"></i> 목록
+                </a>
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/atheletes/{id}(id=${a.athleteId})}">
+                    <i class="fa-solid fa-person-running"></i> 선수 상세
+                </a>
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/policies/{id}(id=${p.policyId})}">
+                    <i class="fa-solid fa-file-contract"></i> 계약 상세
+                </a>
+            </div>
+        </div>
+
+        <th:block th:replace="~{fragments/alerts :: flash}"></th:block>
+
+        <div class="row g-3 mb-3">
+            <!-- 선수 기본 정보 -->
+            <div class="col-12 col-xl-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-person-running me-1 text-primary"></i> 선수 기본 정보
+                    </div>
+                    <div class="card-body">
+                        <div class="fs-5 fw-bold mb-2">
+                            <span th:text="${a.user.name}">홍길동</span>
+                            <span class="badge fs-6 align-middle"
+                                  th:classappend="${a.status?.name() == 'ACTIVE'} ? 'text-bg-success' : 'text-bg-warning'"
+                                  th:text="${a.status?.label} ?: '-'">현역</span>
+                        </div>
+                        <dl class="row mb-0 detail-list small">
+                            <dt class="col-4">종목</dt>
+                            <dd class="col-8" th:text="${a.sport?.sportName} ?: '-'">축구</dd>
+                            <dt class="col-4">소속팀</dt>
+                            <dd class="col-8" th:text="${a.team?.teamName} ?: '-'">서울 FC</dd>
+                            <dt class="col-4">포지션</dt>
+                            <dd class="col-8" th:text="${a.position} ?: '-'">FW</dd>
+                            <dt class="col-4">생년월일</dt>
+                            <dd class="col-8" th:text="${#temporals.format(a.birthDate, 'yyyy-MM-dd')} ?: '-'">2000-01-01</dd>
+                            <dt class="col-4">연락처</dt>
+                            <dd class="col-8" th:text="${a.user.phone} ?: '-'">010-0000-0000</dd>
+                            <dt class="col-4">이메일</dt>
+                            <dd class="col-8 mb-0 text-break" th:text="${a.user.email} ?: '-'">user@example.com</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 보험 계약 정보 -->
+            <div class="col-12 col-xl-8">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-file-contract me-1 text-primary"></i> 보험 계약 정보
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0 detail-list small">
+                            <dt class="col-4 col-md-2">계약번호</dt>
+                            <dd class="col-8 col-md-4">
+                                <a th:href="@{/admin/policies/{id}(id=${p.policyId})}" th:text="${p.policyNumber}">POL-000001</a>
+                                <span class="badge ms-1" th:classappend="${@codeLabels.policyStatusBadge(p.policyStatus)}"
+                                      th:text="${@codeLabels.policyStatus(p.policyStatus)}">유효</span>
+                            </dd>
+                            <dt class="col-4 col-md-2">계약 기간</dt>
+                            <dd class="col-8 col-md-4">
+                                <span th:text="${#temporals.format(p.startDate, 'yyyy-MM-dd')}">2025-01-01</span> ~
+                                <span th:text="${#temporals.format(p.endDate, 'yyyy-MM-dd')} ?: ''">2026-01-01</span>
+                            </dd>
+                            <dt class="col-4 col-md-2">보험 상품</dt>
+                            <dd class="col-8 col-md-4">
+                                <span th:text="${p.product.productName}">스포츠 종합보험</span>
+                                <div class="text-body-secondary" th:text="${p.product.productType} + ' · ' + ${p.product.companies.companyName}">종합 · 보험사</div>
+                            </dd>
+                            <dt class="col-4 col-md-2">월 보험료</dt>
+                            <dd class="col-8 col-md-4"
+                                th:text="${p.monthlyPremium != null} ? ${#numbers.formatDecimal(p.monthlyPremium, 1, 'COMMA', 0, 'POINT')} + ' 원' : '-'">120,000 원</dd>
+                            <dt class="col-4 col-md-2">청구 보장</dt>
+                            <dd class="col-8 col-md-10 mb-0">
+                                <th:block th:if="${cov != null}">
+                                    <span class="fw-semibold" th:text="${cov.coverageName}">치료비</span>
+                                    <span class="text-body-secondary"
+                                          th:text="'· 한도 ' + (${cov.coverageLimit} != null ? ${#numbers.formatDecimal(cov.coverageLimit, 1, 'COMMA', 0, 'POINT')} + '원' : '-')
+                                                   + ' · 자기부담금 ' + (${cov.deductible} != null ? ${#numbers.formatDecimal(cov.deductible, 1, 'COMMA', 0, 'POINT')} + '원' : '-')">· 한도</span>
+                                    <div class="text-body-secondary" th:if="${cov.description}" th:text="${cov.description}">조건</div>
+                                </th:block>
+                                <span th:if="${cov == null}">-</span>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <!-- 사고 및 부상 정보 -->
+            <div class="col-12 col-xl-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-kit-medical me-1 text-primary"></i> 사고 및 부상 정보
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-3 detail-list small">
+                            <dt class="col-4 col-md-3">부상일</dt>
+                            <dd class="col-8 col-md-3" th:text="${#temporals.format(i.injuryDate, 'yyyy-MM-dd')}">2024-06-27</dd>
+                            <dt class="col-4 col-md-3">사고 유형</dt>
+                            <dd class="col-8 col-md-3" th:text="${@codeLabels.accidentType(i.accidentType)}">경기 중</dd>
+                            <dt class="col-4 col-md-3">부상명</dt>
+                            <dd class="col-8 col-md-3" th:text="${i.injuryType} + ' · ' + ${i.body_part}">인대 손상 · 발목</dd>
+                            <dt class="col-4 col-md-3">심각도</dt>
+                            <dd class="col-8 col-md-3" th:text="${@codeLabels.severity(i.severity)}">중등도</dd>
+                            <dt class="col-4 col-md-3">진단 코드</dt>
+                            <dd class="col-8 col-md-3" th:text="${i.diagnosisCode} ?: '-'">S93</dd>
+                            <dt class="col-4 col-md-3">예상 회복</dt>
+                            <dd class="col-8 col-md-3" th:text="${i.expectedRecoveryDays} + '일'">60일</dd>
+                            <dt class="col-4 col-md-3">부상 상태</dt>
+                            <dd class="col-8 col-md-9" th:text="${@codeLabels.injuryStatus(i.injuryStatus)}">회복</dd>
+                            <dt class="col-4 col-md-3">경위</dt>
+                            <dd class="col-8 col-md-9 mb-0" style="white-space: pre-wrap" th:text="${i.description} ?: '-'">경기 중 착지하다 부상</dd>
+                        </dl>
+
+                        <div class="small fw-semibold mb-1">재활 현황</div>
+                        <div th:if="${d.latestRehabilitation != null}" th:with="r=${d.latestRehabilitation}" class="small">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <div class="progress progress-sm flex-grow-1" role="progressbar" aria-label="회복 진행률"
+                                     th:attr="aria-valuenow=${r.recoveryProgress}" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="progress-bar bg-primary" th:style="'width: ' + ${r.recoveryProgress} + '%'"></div>
+                                </div>
+                                <span class="text-nowrap" th:text="'회복 ' + ${r.recoveryProgress} + '%'">회복 100%</span>
+                            </div>
+                            <div class="text-body-secondary"
+                                 th:text="'재활 ' + ${d.rehabilitations.size()} + '회 · ' + (${r.hospital?.hospitalName} ?: '-')
+                                          + ' · 치료비 합계 ' + ${#numbers.formatDecimal(d.totalTreatmentCost, 1, 'COMMA', 0, 'POINT')} + '원'
+                                          + ' · 복귀 ' + (${r.actualReturnDate} != null ? ${#temporals.format(r.actualReturnDate, 'yyyy-MM-dd')} : '예정 ' + ${#temporals.format(r.expectedReturnDate, 'yyyy-MM-dd')})">재활 5회</div>
+                        </div>
+                        <div class="small text-body-secondary" th:if="${d.latestRehabilitation == null}">재활 기록이 없습니다.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 보험금 정보 -->
+            <div class="col-12 col-xl-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-won-sign me-1 text-primary"></i> 보험금 정보
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2 mb-3 text-center">
+                            <div class="col-4">
+                                <div class="border rounded p-2 h-100">
+                                    <div class="small text-body-secondary">청구금액</div>
+                                    <div class="fw-semibold" th:text="${c.claimAmount != null} ? ${#numbers.formatDecimal(c.claimAmount, 1, 'COMMA', 0, 'POINT')} + '원' : '-'">5,000,000원</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="border rounded p-2 h-100">
+                                    <div class="small text-body-secondary">승인금액</div>
+                                    <div class="fw-semibold" th:text="${c.approvedAmount != null} ? ${#numbers.formatDecimal(c.approvedAmount, 1, 'COMMA', 0, 'POINT')} + '원' : '-'">5,000,000원</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="border rounded p-2 h-100">
+                                    <div class="small text-body-secondary">지급금액</div>
+                                    <div class="fw-semibold" th:text="${#numbers.formatDecimal(d.totalPaid, 1, 'COMMA', 0, 'POINT')} + '원'">5,000,000원</div>
+                                </div>
+                            </div>
+                        </div>
+                        <dl class="row mb-3 detail-list small">
+                            <dt class="col-4 col-md-3">청구번호</dt>
+                            <dd class="col-8 col-md-3" th:text="${c.claimNumber} ?: '-'">CL-0000001</dd>
+                            <dt class="col-4 col-md-3">접수일</dt>
+                            <dd class="col-8 col-md-3" th:text="${#temporals.format(c.claimDate, 'yyyy-MM-dd')}">2024-07-01</dd>
+                            <dt class="col-4 col-md-3">처리 상태</dt>
+                            <dd class="col-8 col-md-9" th:classappend="${c.rejectionReason == null} ? 'mb-0'">
+                                <span class="badge" th:if="${c.claimStatus != null}"
+                                      th:classappend="${c.claimStatus.badge}" th:text="${c.claimStatus.label}">지급완료</span>
+                            </dd>
+                            <th:block th:if="${c.rejectionReason != null}">
+                                <dt class="col-4 col-md-3 text-danger">반려 사유</dt>
+                                <dd class="col-8 col-md-9 mb-0" th:text="${c.rejectionReason}">보장조건 불충족</dd>
+                            </th:block>
+                        </dl>
+
+                        <div class="small fw-semibold mb-1">지급 내역</div>
+                        <table class="table table-sm small mb-0">
+                            <thead class="table-light">
+                            <tr><th class="text-center">지급일</th><th class="text-end">지급액</th><th class="text-center">상태</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="pm : ${d.payments}">
+                                <td class="text-center" th:text="${#temporals.format(pm.paymentDate, 'yyyy-MM-dd')}">2024-07-10</td>
+                                <td class="text-end" th:text="${#numbers.formatDecimal(pm.paymentAmount, 1, 'COMMA', 0, 'POINT')} + ' 원'">5,000,000 원</td>
+                                <td class="text-center"><span class="badge text-bg-success" th:text="${pm.paymentStatus?.name() == 'PAID'} ? '지급 완료' : ${pm.paymentStatus}">지급 완료</span></td>
+                            </tr>
+                            <tr th:if="${d.payments.empty}"><td colspan="3" class="text-center text-body-secondary">지급 내역이 없습니다.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 제출 서류 -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="fw-semibold"><i class="fa-solid fa-folder-open me-1 text-primary"></i> 제출 서류
+                    <small class="text-body-secondary fw-normal" th:text="'(' + ${d.documents.size()} + '건)'"></small></span>
+                <span class="small text-body-secondary"
+                      th:text="'필수 서류 확인 ' + ${d.verifiedRequiredCount} + ' / ' + ${d.checklist.size()}">필수 서류 확인 0 / 5</span>
+            </div>
+            <div class="card-body">
+                <!-- 필수 서류 체크리스트 -->
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge border fw-normal p-2" th:each="rq : ${d.checklist}"
+                          th:classappend="${rq.verified} ? 'bg-success-subtle text-success-emphasis border-success-subtle'
+                                        : (${rq.submitted} ? (${rq.latest.reviewStatus.name() == 'REJECTED'} ? 'bg-danger-subtle text-danger-emphasis border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle')
+                                        : 'bg-light text-body-secondary')">
+                        <i class="fa-solid me-1"
+                           th:classappend="${rq.verified} ? 'fa-circle-check' : (${rq.submitted} ? (${rq.latest.reviewStatus.name() == 'REJECTED'} ? 'fa-circle-exclamation' : 'fa-hourglass-half') : 'fa-circle-minus')"></i>
+                        <span th:text="${rq.type.label}">진단서</span>
+                        <span th:text="${rq.submitted} ? '· ' + ${rq.latest.reviewStatus.label} : '· 미제출'">· 미제출</span>
+                    </span>
+                </div>
+
+                <!-- 서류 등록 -->
+                <form class="row g-2 align-items-end mb-3" method="post" enctype="multipart/form-data"
+                      th:action="@{/admin/claims/{cid}/documents(cid=${c.claimId}, keyword=${cond.keyword}, status=${cond.status}, sportId=${cond.sportId}, page=${cond.page})}">
+                    <div class="col-12 col-md-3">
+                        <label for="documentType" class="form-label small mb-1">서류 종류</label>
+                        <select id="documentType" name="documentType" class="form-select form-select-sm" required>
+                            <option value="">선택</option>
+                            <option th:each="t : ${documentTypes}" th:value="${t}"
+                                    th:text="${t.label} + (${t.required} ? ' (필수)' : '')">진단서</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label for="file" class="form-label small mb-1">파일 <small class="text-body-secondary">(PDF·JPG·PNG, 10MB 이하)</small></label>
+                        <input type="file" id="file" name="file" class="form-control form-control-sm"
+                               accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                    <div class="col-12 col-md-auto">
+                        <button type="submit" class="btn btn-sm btn-primary w-100"><i class="fa-solid fa-upload"></i> 서류 등록</button>
+                    </div>
+                </form>
+
+                <!-- 서류 목록 -->
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle small mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>서류 종류</th>
+                            <th>파일</th>
+                            <th class="text-end">크기</th>
+                            <th class="text-center">제출일시</th>
+                            <th class="text-center">확인 상태</th>
+                            <th class="text-center">작업</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="doc : ${d.documents}">
+                            <td>
+                                <span th:text="${doc.documentType.label}">진단서</span>
+                                <span class="badge bg-light text-body-secondary border ms-1" th:if="${doc.documentType.required}">필수</span>
+                            </td>
+                            <td class="text-break">
+                                <a th:href="@{/admin/claims/{cid}/documents/{did}/download(cid=${c.claimId}, did=${doc.documentId})}"
+                                   th:text="${doc.fileName}"><i class="fa-solid fa-download"></i> 진단서.pdf</a>
+                            </td>
+                            <td class="text-end text-nowrap" th:text="${doc.fileSizeText}">1.2 MB</td>
+                            <td class="text-center text-nowrap" th:text="${#temporals.format(doc.submittedAt, 'yyyy-MM-dd HH:mm')}">2026-01-01 10:00</td>
+                            <td class="text-center">
+                                <span class="badge" th:classappend="${doc.reviewStatus.badge}" th:text="${doc.reviewStatus.label}">확인 대기</span>
+                                <div class="text-body-secondary" th:if="${doc.reviewNote}" th:text="${doc.reviewNote}">메모</div>
+                            </td>
+                            <td class="text-center text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-primary py-0 review-btn"
+                                        data-bs-toggle="modal" data-bs-target="#reviewModal"
+                                        th:attr="data-action=@{/admin/claims/{cid}/documents/{did}/review(cid=${c.claimId}, did=${doc.documentId}, keyword=${cond.keyword}, status=${cond.status}, sportId=${cond.sportId}, page=${cond.page})},
+                                                 data-status=${doc.reviewStatus}, data-note=${doc.reviewNote} ?: '',
+                                                 data-name=${doc.documentType.label} + ' · ' + ${doc.fileName}">확인</button>
+                                <form method="post" class="d-inline"
+                                      th:action="@{/admin/claims/{cid}/documents/{did}/delete(cid=${c.claimId}, did=${doc.documentId}, keyword=${cond.keyword}, status=${cond.status}, sportId=${cond.sportId}, page=${cond.page})}"
+                                      onsubmit="return confirm('이 서류를 삭제하시겠습니까? 파일도 함께 삭제됩니다.');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0" title="삭제"><i class="fa-solid fa-trash-can"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${d.documents.empty}">
+                            <td colspan="6" class="text-center text-body-secondary py-4">제출된 서류가 없습니다.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 서류 확인 모달 (행의 '확인' 버튼이 action·값을 채움) -->
+    <div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" method="post" id="reviewForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="reviewModalLabel"><i class="fa-solid fa-clipboard-check text-primary me-1"></i> 서류 확인</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-body-secondary mb-3" id="reviewDocName">서류</p>
+                    <div class="mb-3">
+                        <label class="form-label small d-block">확인 결과</label>
+                        <div class="btn-group" role="group">
+                            <th:block th:each="s : ${reviewStatuses}">
+                                <input type="radio" class="btn-check" name="reviewStatus" th:id="'rs-' + ${s}" th:value="${s}" required>
+                                <label class="btn btn-sm btn-outline-secondary" th:for="'rs-' + ${s}" th:text="${s.label}">확인 완료</label>
+                            </th:block>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="reviewNote" class="form-label small">메모 <small class="text-body-secondary">(보완 요청 시 필수)</small></label>
+                        <input type="text" class="form-control form-control-sm" id="reviewNote" name="reviewNote" maxlength="255"
+                               placeholder="예: 진단서 발급일이 사고일 이전입니다.">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> 저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+    // '확인' 버튼 → 모달 폼 action·현재 값 채우기
+    document.querySelectorAll('.review-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('reviewForm').action = btn.dataset.action;
+            document.getElementById('reviewDocName').textContent = btn.dataset.name;
+            document.getElementById('reviewNote').value = btn.dataset.note || '';
+            const radio = document.getElementById('rs-' + btn.dataset.status);
+            if (radio) radio.checked = true;
+        });
+    });
+</script>
+</body>
+</html>
