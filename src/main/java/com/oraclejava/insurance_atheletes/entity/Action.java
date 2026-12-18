@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @Table(name = "retention_actions")
 @Entity
 @Data
-public class Action {
+public class Action{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

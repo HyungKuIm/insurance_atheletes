@@ -46,6 +46,9 @@ public class User {
     @OneToMany(mappedBy = "user")
     private List<Athlete> athletes = new ArrayList<>();
 
+    @OneToMany(mappedBy = "user")
+    private List<Action> actions = new ArrayList<>();
+
     /** 관리자 화면에서의 회원 등록. password는 해시된 값이어야 한다. */
     public static User create(String name, String email, String encodedPassword, String phone,
                               String role, String status) {

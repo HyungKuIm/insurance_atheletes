@@ -49,8 +49,11 @@ public class Athlete {
     @JoinColumn(name = "sport_id")
     private Sport sport;
 
-    @ManyToOne
-    private Policies policies;
+    @OneToMany(mappedBy = "athlete")
+    private List<Policies> policies = new ArrayList<>();
+
+    @OneToMany(mappedBy = "athlete")
+    private List<Consultation> consultations = new ArrayList<>();
 
     @OneToMany(mappedBy = "athlete")
     private List<Injuries> injuries = new ArrayList<>();
@@ -63,7 +66,7 @@ public class Athlete {
         athlete.update(sport, team, position, gender, birthDate, debutDate, annualSalary, status);
         return athlete;
     }
-
+  
     public void update(Sport sport, Team team, String position, String gender,
                        LocalDate birthDate, LocalDate debutDate,
                        BigDecimal annualSalary, AthleteStatus status) {
