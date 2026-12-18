@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('계약 상세')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-wrapper" th:with="p=${d.policy}, a=${d.policy.athlete}, cp=${d.prediction}">
+    <nav th:replace="~{fragments/sidebar :: sidebar('policies')}"></nav>
+
+    <main class="admin-content">
+        <!-- 제목 + 작업 버튼 -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="mb-0">
+                <i class="fa-solid fa-file-contract me-2"></i>계약 상세
+                <span class="fs-6 ms-1 text-body-secondary" th:text="${p.policyNumber}">POL-000001</span>
+                <span class="badge fs-6 align-middle ms-1" th:classappend="${@codeLabels.policyStatusBadge(p.policyStatus)}"
+                      th:text="${@codeLabels.policyStatus(p.policyStatus)}">유효</span>
+            </h4>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-sm btn-outline-secondary"
+                   th:href="@{/admin/policies(keyword=${cond.keyword}, status=${cond.status}, expiring=${cond.expiring ? true : null}, page=${cond.page})}">
+                    <i class="fa-solid fa-list"></i> 목록
+                </a>
+                <a class="btn btn-sm btn-outline-primary"
+                   th:href="@{/admin/policies/{id}/edit(id=${p.policyId}, keyword=${cond.keyword}, status=${cond.status}, expiring=${cond.expiring ? true : null}, page=${cond.page})}">
+                    <i class="fa-solid fa-pen"></i> 계약 정보 수정
+                </a>
+                <span th:title="${d.renewable} ? '' : ${d.renewBlockedReason}">
+                    <button type="button" class="btn btn-sm btn-outline-success" th:disabled="${!d.renewable}"
+                            data-bs-toggle="modal" data-bs-target="#renewModal">
+                        <i class="fa-solid fa-rotate"></i> 계약 갱신
+                    </button>
+                </span>
+                <a class="btn btn-sm btn-outline-primary"
+                   th:href="@{/admin/consultation/new(athleteId=${a.athleteId}, policyId=${p.policyId})}">
+                    <i class="fa-solid fa-comment-medical"></i> 상담 등록
+                </a>
+                <span th:title="${d.cancelable} ? '' : '심사 중·유효·연체 상태의 계약만 해지할 수 있습니다.'">
+                    <button type="button" class="btn btn-sm btn-outline-danger" th:disabled="${!d.cancelable}"
+                            data-bs-toggle="modal" data-bs-target="#cancelModal">
+                        <i class="fa-solid fa-ban"></i> 계약 해지
+                    </button>
+                </span>
+            </div>
+        </div>
+
+        <th:block th:replace="~{fragments/alerts :: flash}"></th:block>
+
+        <div class="row g-3 mb-3">
+            <!-- 가입 선수 정보 -->
+            <div class="col-12 col-xl-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-person-running me-1 text-primary"></i> 가입 선수 정보
+                    </div>
+                    <div class="card-body">
+                        <div class="fs-5 fw-bold mb-2">
+                            <a class="text-decoration-none" th:text="${a.user.name}"
+                               th:href="@{/admin/atheletes/{id}(id=${a.athleteId})}">홍길동</a>
+                            <span class="badge fs-6 align-middle"
+                                  th:classappend="${a.status?.name() == 'ACTIVE'} ? 'text-bg-success' : 'text-bg-warning'"
+                                  th:text="${a.status?.label} ?: '-'">현역</span>
+                        </div>
+                        <dl class="row mb-0 detail-list small">
+                            <dt class="col-4">종목</dt>
+                            <dd class="col-8" th:text="${a.sport?.sportName} ?: '-'">축구</dd>
+                            <dt class="col-4">소속팀</dt>
+                            <dd class="col-8" th:text="${a.team?.teamName} ?: '-'">서울 FC</dd>
+                            <dt class="col-4">포지션</dt>
+                            <dd class="col-8" th:text="${a.position} ?: '-'">FW</dd>
+                            <dt class="col-4">생년월일</dt>
+                            <dd class="col-8" th:text="${#temporals.format(a.birthDate, 'yyyy-MM-dd')} ?: '-'">2000-01-01</dd>
+                            <dt class="col-4">연락처</dt>
+                            <dd class="col-8" th:text="${a.user.phone} ?: '-'">010-0000-0000</dd>
+                            <dt class="col-4">이메일</dt>
+                            <dd class="col-8 mb-0 text-break" th:text="${a.user.email} ?: '-'">user@example.com</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 보험 계약 정보 -->
+            <div class="col-12 col-xl-8">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-file-shield me-1 text-primary"></i> 보험 계약 정보
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-3 detail-list small">
+                            <dt class="col-4 col-md-2">계약번호</dt>
+                            <dd class="col-8 col-md-4" th:text="${p.policyNumber}">POL-000001</dd>
+                            <dt class="col-4 col-md-2">계약일</dt>
+                            <dd class="col-8 col-md-4" th:text="${#temporals.format(p.createdAt, 'yyyy-MM-dd')} ?: '-'">2025-01-01</dd>
+                            <dt class="col-4 col-md-2">보험 상품</dt>
+                            <dd class="col-8 col-md-4">
+                                <span th:text="${p.product.productName}">스포츠 종합보험</span>
+                                <div class="text-body-secondary" th:text="${p.product.productType} + ' · ' + ${p.product.companies.companyName}">종합 · 보험사</div>
+                            </dd>
+                            <dt class="col-4 col-md-2">월 보험료</dt>
+                            <dd class="col-8 col-md-4"
+                                th:text="${p.monthlyPremium != null} ? ${#numbers.formatDecimal(p.monthlyPremium, 1, 'COMMA', 0, 'POINT')} + ' 원' : '-'">120,000 원</dd>
+                            <dt class="col-4 col-md-2">계약 기간</dt>
+                            <dd class="col-8 col-md-4">
+                                <span th:text="${#temporals.format(p.startDate, 'yyyy-MM-dd')}">2025-01-01</span> ~
+                                <span th:text="${#temporals.format(p.endDate, 'yyyy-MM-dd')} ?: ''">2026-01-01</span>
+                                <th:block th:if="${p.policyStatus?.name() == 'ACTIVE' and d.daysToEnd != null}">
+                                    <span class="badge text-bg-warning ms-1" th:if="${d.daysToEnd >= 0 and d.daysToEnd <= 30}"
+                                          th:text="${d.daysToEnd == 0} ? 'D-Day' : 'D-' + ${d.daysToEnd}">D-10</span>
+                                    <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle ms-1"
+                                          th:if="${d.daysToEnd < 0}"><i class="fa-solid fa-triangle-exclamation me-1"></i>만료일 경과</span>
+                                </th:block>
+                            </dd>
+                            <dt class="col-4 col-md-2">갱신 관계</dt>
+                            <dd class="col-8 col-md-4">
+                                <div th:if="${p.previousPolicy != null}">
+                                    이전: <a th:href="@{/admin/policies/{id}(id=${p.previousPolicy.policyId})}"
+                                           th:text="${p.previousPolicy.policyNumber}">POL-000000</a>
+                                </div>
+                                <div th:if="${d.nextPolicy != null}">
+                                    다음: <a th:href="@{/admin/policies/{id}(id=${d.nextPolicy.policyId})}"
+                                           th:text="${d.nextPolicy.policyNumber}">POL-000002</a>
+                                </div>
+                                <span th:if="${p.previousPolicy == null and d.nextPolicy == null}" class="text-body-secondary">신규 계약</span>
+                            </dd>
+                            <th:block th:if="${p.policyStatus?.name() == 'CANCELED'}">
+                                <dt class="col-4 col-md-2 text-danger">해지</dt>
+                                <dd class="col-8 col-md-10 mb-0">
+                                    <span th:text="${#temporals.format(p.canceledDate, 'yyyy-MM-dd')} ?: '-'">2025-06-01</span>
+                                    <span class="text-body-secondary" th:if="${p.cancelReason}" th:text="'· ' + ${p.cancelReason}">· 보험료 부담</span>
+                                </dd>
+                            </th:block>
+                        </dl>
+
+                        <div class="small fw-semibold mb-1">보장 항목</div>
+                        <div class="table-responsive">
+                            <table class="table table-sm small mb-0">
+                                <thead class="table-light">
+                                <tr><th>보장명</th><th class="text-end">보장 한도</th><th class="text-end">자기부담금</th><th>조건</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="c : ${d.coverages}">
+                                    <td th:text="${c.coverageName}">치료비</td>
+                                    <td class="text-end text-nowrap" th:text="${c.coverageLimit != null} ? ${#numbers.formatDecimal(c.coverageLimit, 1, 'COMMA', 0, 'POINT')} + ' 원' : '-'">50,000,000 원</td>
+                                    <td class="text-end text-nowrap" th:text="${c.deductible != null} ? ${#numbers.formatDecimal(c.deductible, 1, 'COMMA', 0, 'POINT')} + ' 원' : '-'">100,000 원</td>
+                                    <td class="text-body-secondary" th:text="${c.description} ?: '-'">조건</td>
+                                </tr>
+                                <tr th:if="${d.coverages.empty}"><td colspan="4" class="text-center text-body-secondary">보장 항목 정보가 없습니다.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 보험료 납부 현황 -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">
+                <i class="fa-solid fa-won-sign me-1 text-primary"></i> 보험료 납부 현황
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-xl-3">
+                        <div class="border rounded p-3 h-100 stat-tile">
+                            <div class="stat-label">총 납부금액</div>
+                            <div class="stat-value"><span th:text="${#numbers.formatDecimal(d.totalPaid, 1, 'COMMA', 0, 'POINT')}">0</span><small class="fs-6 fw-normal"> 원</small></div>
+                            <div class="stat-sub">정상·연체 납부 합계</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="border rounded p-3 h-100 stat-tile">
+                            <div class="stat-label"><i class="fa-solid fa-circle-check text-success me-1"></i>정상 납부</div>
+                            <div class="stat-value"><span th:text="${d.paidCount}">11</span><small class="fs-6 fw-normal"> 회</small></div>
+                            <div class="stat-sub" th:text="${d.onTimeRate != null} ? '정상 납부율 ' + ${d.onTimeRate} + '%' : '납부 내역 없음'">정상 납부율 91.7%</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="border rounded p-3 h-100 stat-tile">
+                            <div class="stat-label"><i class="fa-solid fa-clock text-warning me-1"></i>연체 납부</div>
+                            <div class="stat-value"><span th:text="${d.lateCount}">1</span><small class="fs-6 fw-normal"> 회</small></div>
+                            <div class="stat-sub">납기 이후 납부</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="border rounded p-3 h-100 stat-tile" th:classappend="${d.unpaidCount > 0} ? 'border-danger'">
+                            <div class="stat-label"><i class="fa-solid fa-circle-xmark text-danger me-1"></i>미납</div>
+                            <div class="stat-value"><span th:text="${d.unpaidCount}">0</span><small class="fs-6 fw-normal"> 회</small></div>
+                            <div class="stat-sub" th:text="${d.unpaidCount > 0} ? '미납액 ' + ${#numbers.formatDecimal(d.unpaidAmount, 1, 'COMMA', 0, 'POINT')} + ' 원' : '미납 없음'">미납 없음</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+                    <table class="table table-sm table-hover align-middle small mb-0">
+                        <thead class="table-light" style="position: sticky; top: 0;">
+                        <tr>
+                            <th class="text-center">납기일</th>
+                            <th class="text-center">납부일</th>
+                            <th class="text-end">금액</th>
+                            <th class="text-center">납부 방법</th>
+                            <th class="text-center">상태</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="pm : ${d.payments}">
+                            <td class="text-center" th:text="${#temporals.format(pm.dueDate, 'yyyy-MM-dd')}">2026-01-01</td>
+                            <td class="text-center" th:text="${#temporals.format(pm.paidAt, 'yyyy-MM-dd')} ?: '-'">2026-01-01</td>
+                            <td class="text-end text-nowrap" th:text="${pm.paymentAmount != null} ? ${#numbers.formatDecimal(pm.paymentAmount, 1, 'COMMA', 0, 'POINT')} + ' 원' : '-'">240,000 원</td>
+                            <td class="text-center" th:text="${@codeLabels.paymentMethod(pm.paymentMethod)}">자동이체</td>
+                            <td class="text-center">
+                                <span class="badge" th:classappend="${@codeLabels.paymentStatusBadge(pm.paymentStatus)}"
+                                      th:text="${@codeLabels.paymentStatus(pm.paymentStatus)}">정상 납부</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${d.payments.empty}"><td colspan="5" class="text-center text-body-secondary py-3">납부 내역이 없습니다.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <!-- 이탈 가능성 분석 -->
+            <div class="col-12 col-xl-7">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-chart-line me-1 text-primary"></i> 이탈 가능성 분석
+                    </div>
+                    <div class="card-body">
+                        <th:block th:if="${cp != null}">
+                            <div class="alert alert-secondary py-2 small" th:if="${d.predictionFromPrevious}">
+                                <i class="fa-solid fa-circle-info me-1"></i>
+                                이 계약의 예측이 아직 없어, 이전 계약(<span th:text="${cp.policies.policyNumber}">POL-000000</span>)의 최근 예측을 참고로 표시합니다.
+                            </div>
+                            <div class="d-flex justify-content-between align-items-end mb-2">
+                                <div>
+                                    <div class="small text-body-secondary">이탈 확률</div>
+                                    <div class="display-6 fw-semibold" th:text="${cp.probabilityPercent} + '%'">26.1%</div>
+                                </div>
+                                <span class="badge risk-badge fs-6" th:classappend="${cp.riskCss}">
+                                    <i class="fa-solid me-1" th:classappend="${cp.riskIcon}"></i>
+                                    <span th:text="${cp.riskLabel}">낮음</span>
+                                </span>
+                            </div>
+                            <div class="progress progress-lg" role="progressbar" aria-label="이탈 확률"
+                                 th:attr="aria-valuenow=${cp.probabilityPercent}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar risk-bar" th:classappend="${cp.riskCss}"
+                                     th:style="'width: ' + ${cp.probabilityPercent} + '%'"></div>
+                            </div>
+                            <div class="risk-scale mt-1" aria-hidden="true">
+                                <span style="left:0">0</span>
+                                <span style="left:30%">30</span>
+                                <span style="left:60%">60</span>
+                                <span style="left:80%">80</span>
+                                <span style="left:100%">100%</span>
+                            </div>
+                            <div class="small text-body-secondary mb-3"
+                                 th:text="${#temporals.format(cp.predictedAt, 'yyyy-MM-dd')} + ' 예측 · ' + ${cp.predictionHorizonDays} + '일 이내 이탈 기준 · 모델 ' + (${cp.modelVersion} ?: '-')">예측일</div>
+
+                            <div class="small mb-3">
+                                <span class="text-body-secondary me-1">위험 요인</span>
+                                <span class="badge bg-light text-body border me-1" th:each="f : ${d.riskFactorCodes}"
+                                      th:text="${@codeLabels.riskFactor(f)}">납부 지연</span>
+                                <span th:if="${d.riskFactorCodes.empty}">-</span>
+                            </div>
+                        </th:block>
+                        <div class="text-center text-body-secondary py-3" th:if="${cp == null}">
+                            <i class="fa-solid fa-chart-line fa-2x mb-2 d-block"></i>
+                            이 계약(및 이전 계약)의 이탈 예측 데이터가 없습니다.
+                        </div>
+
+                        <!-- 예측 당시 지표 vs 현재 계약 실적 -->
+                        <div class="small fw-semibold mb-1">위험 신호</div>
+                        <table class="table table-sm small mb-0">
+                            <thead class="table-light">
+                            <tr><th>지표</th><th class="text-center">예측 당시</th><th class="text-center">현재 계약 실적</th></tr>
+                            </thead>
+                            <tbody th:with="snap=${d.featureSnapshot}">
+                            <tr>
+                                <td th:text="${@codeLabels.feature('late_count')}">보험료 연체</td>
+                                <td class="text-center" th:text="${snap['late_count']} ?: '-'">0</td>
+                                <td class="text-center" th:classappend="${d.lateCount + d.unpaidCount > 0} ? 'text-danger fw-semibold'"
+                                    th:text="${d.lateCount + d.unpaidCount} + '회'" title="연체 납부 + 미납">0회</td>
+                            </tr>
+                            <tr>
+                                <td th:text="${@codeLabels.feature('claim_count')}">보험금 청구</td>
+                                <td class="text-center" th:text="${snap['claim_count']} ?: '-'">0</td>
+                                <td class="text-center" th:text="${d.claimCount} + '건'">0건</td>
+                            </tr>
+                            <tr>
+                                <td th:text="${@codeLabels.feature('rejected_count')}">청구 거절</td>
+                                <td class="text-center" th:text="${snap['rejected_count']} ?: '-'">0</td>
+                                <td class="text-center" th:classappend="${d.rejectedClaimCount > 0} ? 'text-danger fw-semibold'"
+                                    th:text="${d.rejectedClaimCount} + '건'">0건</td>
+                            </tr>
+                            <tr>
+                                <td th:text="${@codeLabels.feature('complaint_count')}">불만 상담</td>
+                                <td class="text-center" th:text="${snap['complaint_count']} ?: '-'">0</td>
+                                <td class="text-center" th:classappend="${d.complaintCount > 0} ? 'text-danger fw-semibold'"
+                                    th:text="${d.complaintCount} + '건'">0건</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 상태 변경 이력 -->
+            <div class="col-12 col-xl-5">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-clock-rotate-left me-1 text-primary"></i> 계약 상태 이력
+                    </div>
+                    <ul class="list-group list-group-flush small">
+                        <li class="list-group-item" th:each="h : ${d.histories}">
+                            <div class="d-flex justify-content-between">
+                                <span>
+                                    <span class="badge" th:if="${h.previousStatus != null}"
+                                          th:classappend="${@codeLabels.policyStatusBadge(h.previousStatus)}"
+                                          th:text="${@codeLabels.policyStatus(h.previousStatus)}">유효</span>
+                                    <i class="fa-solid fa-arrow-right mx-1 text-body-secondary" th:if="${h.previousStatus != null}"></i>
+                                    <span class="badge" th:classappend="${@codeLabels.policyStatusBadge(h.newStatus)}"
+                                          th:text="${@codeLabels.policyStatus(h.newStatus)}">만료</span>
+                                </span>
+                                <span class="text-body-secondary" th:text="${#temporals.format(h.changeAt, 'yyyy-MM-dd HH:mm')}">2026-01-01</span>
+                            </div>
+                            <div class="text-body-secondary mt-1" th:text="${h.changeReason} ?: ''">계약 종료</div>
+                        </li>
+                        <li class="list-group-item text-center text-body-secondary" th:if="${d.histories.empty}">이력이 없습니다.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 계약 갱신 모달 -->
+    <div class="modal fade" id="renewModal" tabindex="-1" aria-labelledby="renewModalLabel" aria-hidden="true" th:if="${d.renewable}">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" method="post" th:object="${renewForm}"
+                  th:action="@{/admin/policies/{id}/renew(id=${p.policyId}, keyword=${cond.keyword}, status=${cond.status}, expiring=${cond.expiring ? true : null}, page=${cond.page})}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="renewModalLabel"><i class="fa-solid fa-rotate text-success me-1"></i> 계약 갱신</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small mb-3">
+                        <strong th:text="${p.policyNumber}">POL-000001</strong>
+                        (<span th:text="${p.product.productName}">상품</span>) 계약을 같은 상품으로 갱신합니다.
+                        새 계약번호가 발급되고, 기존 계약은 <span class="badge text-bg-info">갱신</span> 상태가 됩니다.
+                    </p>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label for="startDate" class="form-label small">갱신 시작일</label>
+                            <input type="date" class="form-control form-control-sm" th:field="*{startDate}" required>
+                        </div>
+                        <div class="col-6">
+                            <label for="endDate" class="form-label small">갱신 만료일</label>
+                            <input type="date" class="form-control form-control-sm" th:field="*{endDate}" required>
+                        </div>
+                        <div class="col-12">
+                            <label for="monthlyPremium" class="form-label small">월 보험료 (원)</label>
+                            <input type="number" class="form-control form-control-sm" th:field="*{monthlyPremium}" min="0" step="any" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="submit" class="btn btn-success"><i class="fa-solid fa-rotate"></i> 갱신</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 계약 해지 모달 -->
+    <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true" th:if="${d.cancelable}">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" method="post" th:object="${cancelForm}"
+                  th:action="@{/admin/policies/{id}/cancel(id=${p.policyId}, keyword=${cond.keyword}, status=${cond.status}, expiring=${cond.expiring ? true : null}, page=${cond.page})}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cancelModalLabel"><i class="fa-solid fa-ban text-danger me-1"></i> 계약 해지</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small mb-3">
+                        <strong th:text="${p.policyNumber}">POL-000001</strong>
+                        (<span th:text="${a.user.name}">홍길동</span>) 계약을 해지합니다.
+                        <span class="text-danger">해지한 계약은 되돌릴 수 없습니다.</span>
+                    </p>
+                    <div class="row g-2">
+                        <div class="col-5">
+                            <label for="canceledDate" class="form-label small">해지일</label>
+                            <input type="date" class="form-control form-control-sm" th:field="*{canceledDate}" required>
+                        </div>
+                        <div class="col-7">
+                            <label for="cancelReason" class="form-label small">해지 사유</label>
+                            <input type="text" class="form-control form-control-sm" th:field="*{cancelReason}"
+                                   list="cancelReasons" maxlength="255" required placeholder="선택 또는 직접 입력">
+                            <datalist id="cancelReasons">
+                                <option value="보험료 부담"></option>
+                                <option value="타사 상품 이동"></option>
+                                <option value="은퇴"></option>
+                                <option value="보장 내용 불만족"></option>
+                                <option value="보험금 청구 불만"></option>
+                            </datalist>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="submit" class="btn btn-danger"><i class="fa-solid fa-ban"></i> 해지</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

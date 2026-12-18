@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('선수 상세')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-wrapper" th:with="a=${d.athlete}, cp=${d.currentPrediction}">
+    <nav th:replace="~{fragments/sidebar :: sidebar('athletes')}"></nav>
+
+    <main class="admin-content">
+        <!-- 제목 -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="mb-0">
+                <i class="fa-solid fa-person-running me-2"></i>선수 상세
+                <small class="text-body-secondary fs-6 ms-1" th:text="'#' + ${a.athleteId}">#1</small>
+            </h4>
+            <div class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-secondary"
+                   th:href="@{/admin/atheletes(sportId=${cond.sportId}, status=${cond.status}, keyword=${cond.keyword}, page=${cond.page})}">
+                    <i class="fa-solid fa-list"></i> 목록
+                </a>
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/users/{id}(id=${a.user.userId})}">
+                    <i class="fa-solid fa-user-pen"></i> 회원 정보 / 수정
+                </a>
+                <a class="btn btn-sm btn-primary" th:href="@{/admin/consultation/new(athleteId=${a.athleteId})}">
+                    <i class="fa-solid fa-comment-medical"></i> 상담 등록
+                </a>
+            </div>
+        </div>
+
+        <!-- 선수 기본 정보 -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-body d-flex flex-wrap align-items-center gap-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon rounded-circle d-flex align-items-center justify-content-center bg-body-tertiary"
+                         style="width:3.5rem;height:3.5rem;">
+                        <i class="fa-solid fa-user fa-lg text-body-secondary"></i>
+                    </div>
+                    <div>
+                        <div class="fs-4 fw-bold" th:text="${a.user.name}">홍길동</div>
+                        <span class="badge"
+                              th:classappend="${a.status?.name() == 'ACTIVE'} ? 'text-bg-success'
+                                            : (${a.status?.name() == 'RETIRED'} ? 'text-bg-secondary' : 'text-bg-warning')"
+                              th:text="${a.status?.label} ?: '-'">현역</span>
+                    </div>
+                </div>
+                <dl class="row mb-0 flex-grow-1 detail-list small">
+                    <dt class="col-4 col-md-2">종목</dt>
+                    <dd class="col-8 col-md-4" th:text="${a.sport?.sportName} ?: '-'">축구</dd>
+                    <dt class="col-4 col-md-2">소속팀</dt>
+                    <dd class="col-8 col-md-4">
+                        <span th:text="${a.team?.teamName} ?: '-'">서울 FC</span>
+                        <small class="text-body-secondary" th:if="${a.team != null}"
+                               th:text="'(' + ${a.team.leagueName} + ' · ' + ${a.team.region} + ')'"></small>
+                    </dd>
+                    <dt class="col-4 col-md-2">포지션</dt>
+                    <dd class="col-8 col-md-4 mb-0" th:text="${a.position} ?: '-'">FW</dd>
+                    <dt class="col-4 col-md-2">데뷔일</dt>
+                    <dd class="col-8 col-md-4 mb-0" th:text="${#temporals.format(a.debutDate, 'yyyy-MM-dd')} ?: '-'">2020-01-01</dd>
+                </dl>
+            </div>
+        </div>
+
+        <!-- 요약 지표 -->
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-xl-3">
+                <div class="card shadow-sm h-100 stat-tile">
+                    <div class="card-body d-flex justify-content-between">
+                        <div>
+                            <div class="stat-label">가입 보험 건수</div>
+                            <div class="stat-value"><span th:text="${d.policyCount}">3</span><small class="fs-6 fw-normal"> 건</small></div>
+                            <div class="stat-sub" th:text="'현재 유효 ' + ${d.activePolicyCount} + '건'">현재 유효 1건</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa-solid fa-file-contract"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="card shadow-sm h-100 stat-tile">
+                    <div class="card-body d-flex justify-content-between">
+                        <div>
+                            <div class="stat-label">누적 납입 보험료</div>
+                            <div class="stat-value"><span th:text="${#numbers.formatDecimal(d.totalPaidPremium, 1, 'COMMA', 0, 'POINT')}">0</span><small class="fs-6 fw-normal"> 원</small></div>
+                            <div class="stat-sub">납부 완료·연체 납부 포함</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa-solid fa-won-sign"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="card shadow-sm h-100 stat-tile">
+                    <div class="card-body d-flex justify-content-between">
+                        <div>
+                            <div class="stat-label">부상 이력 건수</div>
+                            <div class="stat-value"><span th:text="${d.injuryCount}">2</span><small class="fs-6 fw-normal"> 건</small></div>
+                            <div class="stat-sub" th:if="${!d.injuries.empty}"
+                                 th:text="'최근 ' + ${#temporals.format(d.injuries[0].injury.injuryDate, 'yyyy-MM-dd')}">최근 2024-01-01</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa-solid fa-kit-medical"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="card shadow-sm h-100 stat-tile">
+                    <div class="card-body d-flex justify-content-between">
+                        <div>
+                            <div class="stat-label">누적 보험금 지급</div>
+                            <div class="stat-value"><span th:text="${#numbers.formatDecimal(d.totalClaimPaid, 1, 'COMMA', 0, 'POINT')}">0</span><small class="fs-6 fw-normal"> 원</small></div>
+                            <div class="stat-sub">지급 완료 기준</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <!-- 보험 이탈 위험도 -->
+            <div class="col-12 col-xl-5">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-chart-line me-1 text-primary"></i> 보험 이탈 위험도
+                    </div>
+                    <div class="card-body" th:if="${cp != null}">
+                        <div class="d-flex justify-content-between align-items-end mb-2">
+                            <div>
+                                <div class="small text-body-secondary">이탈 확률</div>
+                                <div class="display-6 fw-semibold" th:text="${cp.probabilityPercent} + '%'">26.1%</div>
+                            </div>
+                            <span class="badge risk-badge fs-6" th:classappend="${cp.riskCss}">
+                                <i class="fa-solid me-1" th:classappend="${cp.riskIcon}"></i>
+                                <span th:text="${cp.riskLabel}">낮음</span>
+                            </span>
+                        </div>
+
+                        <div class="progress progress-lg" role="progressbar" aria-label="이탈 확률"
+                             th:attr="aria-valuenow=${cp.probabilityPercent}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar risk-bar" th:classappend="${cp.riskCss}"
+                                 th:style="'width: ' + ${cp.probabilityPercent} + '%'"></div>
+                        </div>
+                        <div class="risk-scale mt-1" aria-hidden="true">
+                            <span style="left:0">0</span>
+                            <span style="left:30%">30</span>
+                            <span style="left:60%">60</span>
+                            <span style="left:80%">80</span>
+                            <span style="left:100%">100%</span>
+                        </div>
+                        <div class="small text-body-secondary mb-3">낮음 &lt;30 · 보통 30–60 · 높음 60–80 · 매우 높음 ≥80</div>
+
+                        <dl class="row mb-2 detail-list small">
+                            <dt class="col-4">예측일</dt>
+                            <dd class="col-8" th:text="${#temporals.format(cp.predictedAt, 'yyyy-MM-dd')}">2026-01-01</dd>
+                            <dt class="col-4">대상 계약</dt>
+                            <dd class="col-8">
+                                <span th:text="${cp.policies.policyNumber}">POL-000001</span>
+                                <span class="badge ms-1" th:classappend="${@codeLabels.policyStatusBadge(cp.policies.policyStatus)}"
+                                      th:text="${@codeLabels.policyStatus(cp.policies.policyStatus)}">유효</span>
+                            </dd>
+                            <dt class="col-4">예측 기간</dt>
+                            <dd class="col-8" th:text="${cp.predictionHorizonDays} + '일 이내 이탈'">90일</dd>
+                            <dt class="col-4">위험 요인</dt>
+                            <dd class="col-8 mb-0">
+                                <span class="badge bg-light text-body border me-1" th:each="f : ${d.riskFactorCodes}"
+                                      th:text="${@codeLabels.riskFactor(f)}">납부 지연</span>
+                                <span th:if="${d.riskFactorCodes.empty}">-</span>
+                            </dd>
+                        </dl>
+                        <div class="alert alert-secondary py-2 small mb-0" th:unless="${d.currentFromActivePolicy}">
+                            <i class="fa-solid fa-circle-info me-1"></i>
+                            현재 유효한 계약의 예측이 없어, 가장 최근 계약의 마지막 예측을 표시합니다.
+                        </div>
+                    </div>
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center text-body-secondary py-5"
+                         th:if="${cp == null}">
+                        <i class="fa-solid fa-chart-line fa-2x mb-2"></i>
+                        이탈 예측 데이터가 없습니다.
+                    </div>
+                </div>
+            </div>
+
+            <!-- 보험 계약 현황 -->
+            <div class="col-12 col-xl-7">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-file-contract me-1 text-primary"></i> 보험 계약 현황
+                        <small class="text-body-secondary fw-normal" th:text="'(' + ${d.policyCount} + '건)'"></small>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>증권번호</th>
+                                <th>보험 상품</th>
+                                <th class="text-center">계약 기간</th>
+                                <th class="text-end">월 보험료</th>
+                                <th class="text-center">계약 상태</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${d.policies}">
+                                <td class="text-nowrap">
+                                    <a class="text-decoration-none" th:text="${p.policyNumber}"
+                                       th:href="@{/admin/policies/{id}(id=${p.policyId})}">POL-000001</a>
+                                </td>
+                                <td>
+                                    <div th:text="${p.product.productName}">스포츠 재활보험</div>
+                                    <small class="text-body-secondary"
+                                           th:text="${p.product.productType} + ' · ' + ${p.product.companies.companyName}">재활 · 보험사</small>
+                                </td>
+                                <td class="text-center text-nowrap small">
+                                    <span th:text="${#temporals.format(p.startDate, 'yyyy-MM-dd')}">2024-01-01</span> ~
+                                    <span th:text="${#temporals.format(p.endDate, 'yyyy-MM-dd')} ?: ''">2025-01-01</span>
+                                </td>
+                                <td class="text-end text-nowrap"
+                                    th:text="${p.monthlyPremium != null} ? ${#numbers.formatDecimal(p.monthlyPremium, 1, 'COMMA', 0, 'POINT')} + ' 원' : '-'">120,000 원</td>
+                                <td class="text-center">
+                                    <span class="badge" th:classappend="${@codeLabels.policyStatusBadge(p.policyStatus)}"
+                                          th:text="${@codeLabels.policyStatus(p.policyStatus)}">유효</span>
+                                    <div class="small text-body-secondary" th:if="${p.cancelReason}" th:text="${p.cancelReason}"></div>
+                                </td>
+                            </tr>
+                            <tr th:if="${d.policies.empty}">
+                                <td colspan="5" class="text-center text-body-secondary py-4">보험 계약이 없습니다.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 부상 및 재활 이력 -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white fw-semibold">
+                <i class="fa-solid fa-kit-medical me-1 text-primary"></i> 부상 및 재활 이력
+                <small class="text-body-secondary fw-normal">(최근 이력부터)</small>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="text-center">부상일</th>
+                        <th>부상</th>
+                        <th class="text-center">발생</th>
+                        <th class="text-center">심각도</th>
+                        <th class="text-center">예상 회복</th>
+                        <th style="min-width: 160px">재활 진행</th>
+                        <th class="text-center">상태</th>
+                        <th class="text-center">재활 기록</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <th:block th:each="h, st : ${d.injuries}" th:with="i=${h.injury}, last=${h.latest}">
+                        <tr>
+                            <td class="text-center text-nowrap" th:text="${#temporals.format(i.injuryDate, 'yyyy-MM-dd')}">2024-06-27</td>
+                            <td>
+                                <span class="fw-semibold" th:text="${i.injuryType}">인대 손상</span>
+                                <small class="text-body-secondary" th:text="'· ' + ${i.body_part}">· 발목</small>
+                                <div class="small text-body-secondary" th:if="${i.diagnosisCode}" th:text="${i.diagnosisCode}"></div>
+                            </td>
+                            <td class="text-center" th:text="${@codeLabels.accidentType(i.accidentType)}">경기 중</td>
+                            <td class="text-center" th:text="${@codeLabels.severity(i.severity)}">중등도</td>
+                            <td class="text-center text-nowrap" th:text="${i.expectedRecoveryDays} + '일'">60일</td>
+                            <td>
+                                <th:block th:if="${last != null}">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress progress-sm flex-grow-1" role="progressbar" aria-label="재활 진행률"
+                                             th:attr="aria-valuenow=${last.recoveryProgress}" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="progress-bar bg-primary" th:style="'width: ' + ${last.recoveryProgress} + '%'"></div>
+                                        </div>
+                                        <small class="text-nowrap" th:text="${last.recoveryProgress} + '%'">100%</small>
+                                    </div>
+                                </th:block>
+                                <span th:if="${last == null}" class="small text-body-secondary">재활 기록 없음</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge"
+                                      th:classappend="${i.injuryStatus?.name() == 'RECOVERED'} ? 'text-bg-success' : 'text-bg-warning'"
+                                      th:text="${@codeLabels.injuryStatus(i.injuryStatus)}">회복</span>
+                            </td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-secondary py-0" type="button"
+                                        th:if="${!h.rehabilitations.empty}"
+                                        data-bs-toggle="collapse" th:attr="data-bs-target='#rehab-' + ${i.injuryId},
+                                        aria-expanded=${st.first}, aria-controls='rehab-' + ${i.injuryId}"
+                                        th:text="${h.rehabilitations.size()} + '회'">5회</button>
+                                <span th:if="${h.rehabilitations.empty}" class="text-body-secondary">-</span>
+                            </td>
+                        </tr>
+                        <tr class="collapse rehab-row" th:if="${!h.rehabilitations.empty}"
+                            th:id="'rehab-' + ${i.injuryId}" th:classappend="${st.first} ? 'show'">
+                            <td colspan="8" class="p-2 ps-4">
+                                <table class="table table-sm table-borderless small mb-0">
+                                    <thead>
+                                    <tr class="text-body-secondary">
+                                        <th class="text-center">치료일</th>
+                                        <th>병원</th>
+                                        <th>치료</th>
+                                        <th class="text-end">치료비</th>
+                                        <th style="min-width: 140px">회복 진행률</th>
+                                        <th class="text-center">복귀 예정 / 실제</th>
+                                        <th class="text-center">상태</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="r : ${h.rehabilitations}">
+                                        <td class="text-center text-nowrap" th:text="${#temporals.format(r.treatmentDate, 'yyyy-MM-dd')}">2024-07-09</td>
+                                        <td th:text="${r.hospital?.hospitalName} ?: '-'">재활병원</td>
+                                        <td th:text="${r.treatmentType}">물리치료</td>
+                                        <td class="text-end text-nowrap"
+                                            th:text="${r.treatmentCost != null} ? ${#numbers.formatDecimal(r.treatmentCost, 1, 'COMMA', 0, 'POINT')} + ' 원' : '-'">100,000 원</td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="progress progress-sm flex-grow-1" role="progressbar" aria-label="회복 진행률"
+                                                     th:attr="aria-valuenow=${r.recoveryProgress}" aria-valuemin="0" aria-valuemax="100">
+                                                    <div class="progress-bar bg-primary" th:style="'width: ' + ${r.recoveryProgress} + '%'"></div>
+                                                </div>
+                                                <span class="text-nowrap" th:text="${r.recoveryProgress} + '%'">20%</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-center text-nowrap">
+                                            <span th:text="${#temporals.format(r.expectedReturnDate, 'yyyy-MM-dd')}">2024-08-26</span> /
+                                            <span th:text="${#temporals.format(r.actualReturnDate, 'yyyy-MM-dd')} ?: '-'">-</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge"
+                                                  th:classappend="${r.rehabilitationStatus?.name() == 'COMPLETED'} ? 'text-bg-success' : 'text-bg-info'"
+                                                  th:text="${@codeLabels.rehabStatus(r.rehabilitationStatus)}">진행 중</span>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                                <div class="small text-body-secondary text-end"
+                                     th:text="'치료비 합계 ' + ${#numbers.formatDecimal(h.totalTreatmentCost, 1, 'COMMA', 0, 'POINT')} + ' 원'"></div>
+                            </td>
+                        </tr>
+                    </th:block>
+                    <tr th:if="${d.injuries.empty}">
+                        <td colspan="8" class="text-center text-body-secondary py-4">부상 이력이 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 이탈 예측 이력 -->
+        <div class="card shadow-sm" th:if="${d.predictions.size() > 1}">
+            <div class="card-header bg-white fw-semibold">
+                <i class="fa-solid fa-clock-rotate-left me-1 text-primary"></i> 이탈 예측 이력
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="text-center">예측일</th>
+                        <th>대상 계약</th>
+                        <th style="min-width: 200px">이탈 확률</th>
+                        <th class="text-center">위험도</th>
+                        <th class="text-center">실제 이탈</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${d.predictions}">
+                        <td class="text-center text-nowrap" th:text="${#temporals.format(c.predictedAt, 'yyyy-MM-dd')}">2026-01-01</td>
+                        <td class="text-nowrap">
+                            <span th:text="${c.policies.policyNumber}">POL-000001</span>
+                            <small class="text-body-secondary" th:text="'(' + ${@codeLabels.policyStatus(c.policies.policyStatus)} + ')'">(갱신)</small>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress progress-sm flex-grow-1" role="progressbar" aria-label="이탈 확률"
+                                     th:attr="aria-valuenow=${c.probabilityPercent}" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="progress-bar risk-bar" th:classappend="${c.riskCss}"
+                                         th:style="'width: ' + ${c.probabilityPercent} + '%'"></div>
+                                </div>
+                                <span class="small text-nowrap" style="min-width: 3.2rem" th:text="${c.probabilityPercent} + '%'">14.8%</span>
+                            </div>
+                        </td>
+                        <td class="text-center text-nowrap">
+                            <span class="badge risk-badge" th:classappend="${c.riskCss}">
+                                <i class="fa-solid me-1" th:classappend="${c.riskIcon}"></i><span th:text="${c.riskLabel}">낮음</span>
+                            </span>
+                        </td>
+                        <td class="text-center small"
+                            th:text="${c.actualChurn == null} ? '-' : (${c.actualChurn} ? '이탈' : '유지')">유지</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

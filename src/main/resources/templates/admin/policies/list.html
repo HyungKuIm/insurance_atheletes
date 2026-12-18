@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('보험 계약 관리')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-wrapper">
+    <nav th:replace="~{fragments/sidebar :: sidebar('policies')}"></nav>
+
+    <main class="admin-content">
+        <h4 class="mb-3"><i class="fa-solid fa-file-contract me-2"></i>보험 계약 관리</h4>
+
+        <th:block th:replace="~{fragments/alerts :: flash}"></th:block>
+
+        <!-- 요약 건수 (전체 기준, 클릭하면 해당 조건으로 검색) -->
+        <div class="row g-3 mb-3"
+             th:with="noStatus=${cond.status == null and !cond.expiring}, st=${cond.status?.name()}">
+            <div class="col-6 col-md-4 col-xl-2">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${noStatus} ? 'stat-selected'" th:href="@{/admin/policies}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">전체 계약</span><i class="fa-solid fa-file-contract text-body-secondary"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.total, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${!cond.expiring and st == 'ACTIVE'} ? 'stat-selected'" th:href="@{/admin/policies(status='ACTIVE')}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">정상 유지</span><i class="fa-solid fa-shield-halved text-success"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.active, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${!cond.expiring and st == 'PENDING'} ? 'stat-selected'" th:href="@{/admin/policies(status='PENDING')}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">가입 심사 중</span><i class="fa-solid fa-hourglass-half text-body-secondary"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.pending, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${cond.expiring} ? 'stat-selected'" th:href="@{/admin/policies(expiring=true)}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <span class="stat-label" th:text="'만료 예정(' + ${expiringDays} + '일)'">만료 예정(30일)</span>
+                            <i class="fa-solid fa-calendar-xmark text-warning"></i>
+                        </div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.expiringSoon, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${!cond.expiring and st == 'EXPIRED'} ? 'stat-selected'" th:href="@{/admin/policies(status='EXPIRED')}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">계약 만료</span><i class="fa-solid fa-calendar-check text-body-secondary"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.expired, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${!cond.expiring and st == 'CANCELED'} ? 'stat-selected'" th:href="@{/admin/policies(status='CANCELED')}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">계약 해지</span><i class="fa-solid fa-ban text-danger"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.canceled, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 검색 조건 -->
+        <form class="card shadow-sm mb-3" th:action="@{/admin/policies}" th:object="${cond}" method="get">
+            <div class="card-body">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-md-5 col-xl-4">
+                        <label for="keyword" class="form-label small mb-1">계약번호 / 선수명 / 상품명</label>
+                        <input type="search" class="form-control form-control-sm" th:field="*{keyword}"
+                               placeholder="예: POL-000001, 홍길동, 종합보험">
+                    </div>
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label for="status" class="form-label small mb-1">계약 상태</label>
+                        <select class="form-select form-select-sm" th:field="*{status}">
+                            <option value="">전체</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${@codeLabels.policyStatus(s)}">유효</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-auto d-flex gap-2">
+                        <!-- 만료 예정 필터는 타일로 켜고, 검색 시에도 유지 -->
+                        <input type="hidden" name="expiring" th:value="${cond.expiring}" th:if="${cond.expiring}">
+                        <button type="submit" class="btn btn-sm btn-primary text-nowrap flex-fill">
+                            <i class="fa-solid fa-magnifying-glass"></i> 검색
+                        </button>
+                        <a class="btn btn-sm btn-outline-secondary text-nowrap" th:href="@{/admin/policies}"
+                           title="조건 초기화"><i class="fa-solid fa-rotate-left"></i></a>
+                    </div>
+                </div>
+                <div class="mt-2" th:if="${cond.expiring}">
+                    <span class="badge text-bg-warning">
+                        <i class="fa-solid fa-calendar-xmark me-1"></i>
+                        <span th:text="'만료 예정(' + ${expiringDays} + '일 이내, 유효 계약) 필터 적용 중'">만료 예정 필터</span>
+                    </span>
+                    <a class="small ms-1" th:href="@{/admin/policies(keyword=${cond.keyword}, status=${cond.status})}">해제</a>
+                </div>
+            </div>
+        </form>
+
+        <!-- 계약 목록 -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white small text-body-secondary">
+                검색 결과 <strong class="text-body" th:text="${#numbers.formatInteger(nav.totalElements, 1, 'COMMA')}">0</strong>건
+                <span th:if="${cond.expiring}">· 만료일이 가까운 순</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>계약번호</th>
+                        <th>선수명</th>
+                        <th>종목</th>
+                        <th class="text-end">월 보험료</th>
+                        <th class="text-center">만료일</th>
+                        <th class="text-center">계약 상태</th>
+                        <th class="text-center">이탈 위험</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${policies.content}" th:with="p=${r.policy}, cp=${r.prediction}">
+                        <td>
+                            <a class="fw-semibold text-nowrap text-decoration-none d-block" th:text="${p.policyNumber}"
+                               th:href="@{/admin/policies/{id}(id=${p.policyId}, keyword=${cond.keyword}, status=${cond.status}, expiring=${cond.expiring ? true : null}, page=${nav.currentPage})}">POL-000001</a>
+                            <small class="text-body-secondary" th:text="${p.product.productName}">스포츠 종합보험</small>
+                        </td>
+                        <td>
+                            <a class="text-decoration-none" th:text="${p.athlete.user.name}"
+                               th:href="@{/admin/atheletes/{id}(id=${p.athlete.athleteId})}" title="선수 상세 보기">홍길동</a>
+                        </td>
+                        <td th:text="${p.athlete.sport?.sportName} ?: '-'">축구</td>
+                        <td class="text-end text-nowrap"
+                            th:text="${p.monthlyPremium != null} ? ${#numbers.formatDecimal(p.monthlyPremium, 1, 'COMMA', 0, 'POINT')} + ' 원' : '-'">120,000 원</td>
+                        <td class="text-center text-nowrap">
+                            <span th:text="${#temporals.format(p.endDate, 'yyyy-MM-dd')} ?: '-'">2026-12-31</span>
+                            <div th:if="${r.expiringSoon}">
+                                <span class="badge text-bg-warning" th:text="${r.daysToEnd == 0} ? 'D-Day' : 'D-' + ${r.daysToEnd}">D-10</span>
+                            </div>
+                            <div th:if="${r.overdueEnd}">
+                                <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle"
+                                      title="유효 계약이지만 만료일이 지났습니다">
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i>만료일 경과</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge" th:classappend="${@codeLabels.policyStatusBadge(p.policyStatus)}"
+                                  th:text="${@codeLabels.policyStatus(p.policyStatus)}">유효</span>
+                        </td>
+                        <td class="text-center text-nowrap">
+                            <th:block th:if="${cp != null}">
+                                <span class="badge risk-badge" th:classappend="${cp.riskCss}">
+                                    <i class="fa-solid me-1" th:classappend="${cp.riskIcon}"></i><span th:text="${cp.riskLabel}">낮음</span>
+                                </span>
+                                <small class="text-body-secondary ms-1" th:text="${cp.probabilityPercent} + '%'">12.3%</small>
+                            </th:block>
+                            <span th:if="${cp == null}" class="small text-body-secondary">미예측</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${policies.empty}">
+                        <td colspan="7" class="text-center text-body-secondary py-5">검색 조건에 맞는 계약이 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <nav th:replace="~{fragments/pagination :: pagination(${nav})}"></nav>
+    </main>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

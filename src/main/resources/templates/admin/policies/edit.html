@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('계약 정보 수정')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-wrapper">
+    <nav th:replace="~{fragments/sidebar :: sidebar('policies')}"></nav>
+
+    <main class="admin-content">
+        <h4 class="mb-3">
+            <i class="fa-solid fa-pen-to-square me-2"></i>계약 정보 수정
+            <span class="fs-6 ms-1 text-body-secondary" th:text="${policy.policyNumber}">POL-000001</span>
+        </h4>
+
+        <form th:action="@{/admin/policies/{id}/edit(id=${policy.policyId}, keyword=${cond.keyword}, status=${cond.status}, expiring=${cond.expiring ? true : null}, page=${cond.page})}"
+              th:object="${form}" method="post" novalidate>
+
+            <div class="alert alert-danger py-2 small" th:if="${#fields.hasAnyErrors()}">
+                <i class="fa-solid fa-circle-exclamation me-1"></i> 입력값을 확인해 주세요.
+            </div>
+
+            <div class="row g-3">
+                <!-- 가입 선수 (변경 불가) -->
+                <div class="col-12 col-xl-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">
+                            <i class="fa-solid fa-person-running me-1 text-primary"></i> 가입 선수
+                        </div>
+                        <div class="card-body">
+                            <div class="fs-5 fw-bold mb-2" th:text="${policy.athlete.user.name}">홍길동</div>
+                            <dl class="row mb-0 detail-list small">
+                                <dt class="col-4">종목</dt>
+                                <dd class="col-8" th:text="${policy.athlete.sport?.sportName} ?: '-'">축구</dd>
+                                <dt class="col-4">소속팀</dt>
+                                <dd class="col-8 mb-0" th:text="${policy.athlete.team?.teamName} ?: '-'">서울 FC</dd>
+                            </dl>
+                            <div class="form-text mt-3">
+                                <i class="fa-solid fa-circle-info me-1"></i> 가입 선수는 변경할 수 없습니다.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 계약 정보 -->
+                <div class="col-12 col-xl-8">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">
+                            <i class="fa-solid fa-file-shield me-1 text-primary"></i> 계약 정보
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label for="productId" class="form-label">보험 상품 <span class="text-danger">*</span></label>
+                                    <select class="form-select" th:field="*{productId}" th:errorclass="is-invalid">
+                                        <option th:each="pr : ${products}" th:value="${pr.productId}"
+                                                th:text="'[' + ${pr.productType} + '] ' + ${pr.productName} + ' · ' + ${pr.companies.companyName}
+                                                         + (${pr.basePremium} != null ? ' (기본 ' + ${#numbers.formatDecimal(pr.basePremium, 1, 'COMMA', 0, 'POINT')} + '원)' : '')">상품</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{productId}"></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="monthlyPremium" class="form-label">월 보험료 (원) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" th:field="*{monthlyPremium}" th:errorclass="is-invalid" min="0" step="any">
+                                    <div class="invalid-feedback" th:errors="*{monthlyPremium}"></div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <label for="startDate" class="form-label">계약 시작일 <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" th:field="*{startDate}" th:errorclass="is-invalid">
+                                    <div class="invalid-feedback" th:errors="*{startDate}"></div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <label for="endDate" class="form-label">계약 만료일 <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" th:field="*{endDate}" th:errorclass="is-invalid">
+                                    <div class="invalid-feedback" th:errors="*{endDate}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="policyStatus" class="form-label">계약 상태</label>
+                                    <th:block th:if="${statusEditable}">
+                                        <select class="form-select" th:field="*{policyStatus}" th:errorclass="is-invalid">
+                                            <option th:each="s : ${editableStatuses}" th:value="${s}"
+                                                    th:text="${@codeLabels.policyStatus(s)}">유효</option>
+                                        </select>
+                                        <div class="invalid-feedback" th:errors="*{policyStatus}"></div>
+                                        <div class="form-text">상태를 바꾸면 계약 상태 이력에 '관리자 수정'으로 기록됩니다. 갱신·해지는 상세 화면의 전용 버튼을 이용해 주세요.</div>
+                                    </th:block>
+                                    <th:block th:unless="${statusEditable}">
+                                        <div>
+                                            <span class="badge" th:classappend="${@codeLabels.policyStatusBadge(policy.policyStatus)}"
+                                                  th:text="${@codeLabels.policyStatus(policy.policyStatus)}">갱신</span>
+                                        </div>
+                                        <div class="form-text">갱신·해지된 계약은 상태를 변경할 수 없습니다.</div>
+                                    </th:block>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a class="btn btn-outline-secondary"
+                   th:href="@{/admin/policies/{id}(id=${policy.policyId}, keyword=${cond.keyword}, status=${cond.status}, expiring=${cond.expiring ? true : null}, page=${cond.page})}">취소</a>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> 저장</button>
+            </div>
+        </form>
+    </main>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

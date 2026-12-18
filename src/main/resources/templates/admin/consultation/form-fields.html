@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  상담 등록/수정 공통 조각.
+    th:replace="~{admin/consultation/form-fields :: customerCard(${showChange})}"  (필요 모델: customer)
+    th:replace="~{admin/consultation/form-fields :: fields}"  (th:object="${form}" 인 form 안, 필요 모델: policies, types, statuses)
+  스크립트: /js/consultation-form.js (글자 수, 만족도 표시 전환)
+-->
+
+<div th:fragment="customerCard(showChange)" class="card shadow-sm h-100">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="fa-solid fa-id-card me-1 text-primary"></i> 고객</span>
+        <a class="btn btn-sm btn-outline-secondary py-0" th:if="${showChange}" th:href="@{/admin/consultation/new}">고객 변경</a>
+    </div>
+    <div class="card-body">
+        <div class="fs-5 fw-bold mb-2">
+            <span th:text="${customer.user.name}">홍길동</span>
+            <span class="badge fs-6 align-middle"
+                  th:classappend="${customer.status?.name() == 'ACTIVE'} ? 'text-bg-success' : 'text-bg-warning'"
+                  th:text="${customer.status?.label} ?: '-'">현역</span>
+        </div>
+        <dl class="row mb-0 detail-list small">
+            <dt class="col-4">종목</dt>
+            <dd class="col-8" th:text="${customer.sport?.sportName} ?: '-'">축구</dd>
+            <dt class="col-4">소속팀</dt>
+            <dd class="col-8" th:text="${customer.team?.teamName} ?: '-'">서울 FC</dd>
+            <dt class="col-4">연락처</dt>
+            <dd class="col-8" th:text="${customer.user.phone} ?: '-'">010-0000-0000</dd>
+            <dt class="col-4">이메일</dt>
+            <dd class="col-8 mb-0 text-break" th:text="${customer.user.email} ?: '-'">user@example.com</dd>
+        </dl>
+    </div>
+</div>
+
+<div th:fragment="fields" class="row g-3">
+    <div class="col-12">
+        <label for="policyId" class="form-label">상담 대상 계약</label>
+        <select class="form-select" th:field="*{policyId}" th:errorclass="is-invalid">
+            <option value="">선택 안 함 (계약 무관 상담)</option>
+            <option th:each="p : ${policies}" th:value="${p.policyId}"
+                    th:text="${p.policyNumber} + ' · ' + ${p.product.productName} + ' (' + ${@codeLabels.policyStatus(p.policyStatus)} + ', '
+                             + ${#temporals.format(p.startDate, 'yyyy-MM-dd')} + ' ~ ' + (${p.endDate} != null ? ${#temporals.format(p.endDate, 'yyyy-MM-dd')} : '') + ')'">
+                POL-000001 · 상품 (유효)</option>
+        </select>
+        <div class="invalid-feedback" th:errors="*{policyId}"></div>
+        <div class="form-text" th:if="${policies.empty}">이 고객은 보험 계약이 없습니다.</div>
+    </div>
+    <div class="col-md-4">
+        <label for="consultationDate" class="form-label">상담일시 <span class="text-danger">*</span></label>
+        <input type="datetime-local" class="form-control" th:field="*{consultationDate}" th:errorclass="is-invalid">
+        <div class="invalid-feedback" th:errors="*{consultationDate}"></div>
+    </div>
+    <div class="col-6 col-md-4">
+        <label for="consultationType" class="form-label">상담 유형 <span class="text-danger">*</span></label>
+        <select class="form-select" th:field="*{consultationType}" th:errorclass="is-invalid">
+            <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}">문의</option>
+        </select>
+        <div class="invalid-feedback" th:errors="*{consultationType}"></div>
+    </div>
+    <div class="col-6 col-md-4">
+        <label for="consultationStatus" class="form-label">상태 <span class="text-danger">*</span></label>
+        <select class="form-select" th:field="*{consultationStatus}" th:errorclass="is-invalid">
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}">상담 대기</option>
+        </select>
+        <div class="invalid-feedback" th:errors="*{consultationStatus}"></div>
+    </div>
+    <div class="col-12">
+        <label for="content" class="form-label">상담 내용 <span class="text-danger">*</span></label>
+        <textarea class="form-control" th:field="*{content}" th:errorclass="is-invalid"
+                  rows="6" maxlength="2000" placeholder="상담 내용을 입력해 주세요."></textarea>
+        <div class="d-flex justify-content-between">
+            <div class="invalid-feedback d-block" th:errors="*{content}"></div>
+            <div class="form-text ms-auto"><span id="contentCount">0</span> / 2000</div>
+        </div>
+    </div>
+    <div class="col-md-6" id="satisfactionGroup">
+        <label class="form-label d-block">만족도 <small class="text-body-secondary">(상담 완료 시)</small></label>
+        <div class="btn-group" role="group" aria-label="만족도">
+            <th:block th:each="n : ${#numbers.sequence(1, 5)}">
+                <input type="radio" class="btn-check" th:field="*{satisfactionScore}" th:value="${n}">
+                <label class="btn btn-sm btn-outline-warning" th:for="${#ids.prev('satisfactionScore')}">
+                    <i class="fa-solid fa-star"></i> <span th:text="${n}">1</span>
+                </label>
+            </th:block>
+        </div>
+        <div class="invalid-feedback d-block" th:errors="*{satisfactionScore}"></div>
+    </div>
+</div>
+
+</body>
+</html>

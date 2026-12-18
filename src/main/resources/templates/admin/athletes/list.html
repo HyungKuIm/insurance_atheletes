@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('프로선수 관리')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-wrapper">
+    <nav th:replace="~{fragments/sidebar :: sidebar('athletes')}"></nav>
+
+    <main class="admin-content">
+        <h4 class="mb-3"><i class="fa-solid fa-person-running me-2"></i>프로선수 목록</h4>
+
+        <!-- 검색 조건 -->
+        <form class="card shadow-sm mb-3" th:action="@{/admin/atheletes}" th:object="${cond}" method="get">
+            <div class="card-body">
+                <div class="row g-2 align-items-end">
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label for="sportId" class="form-label small mb-1">종목</label>
+                        <select class="form-select form-select-sm" th:field="*{sportId}">
+                            <option value="">전체</option>
+                            <option th:each="s : ${sports}" th:value="${s.sportId}" th:text="${s.sportName}">축구</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3 col-xl-2">
+                        <label for="status" class="form-label small mb-1">선수 상태</label>
+                        <select class="form-select form-select-sm" th:field="*{status}">
+                            <option value="">전체</option>
+                            <option th:each="st : ${athleteStatuses}" th:value="${st}" th:text="${st.label}">현역</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4 col-xl-3">
+                        <label for="keyword" class="form-label small mb-1">선수명 / 소속팀</label>
+                        <input type="search" class="form-control form-control-sm" th:field="*{keyword}"
+                               placeholder="선수명 또는 팀명">
+                    </div>
+                    <div class="col-12 col-md-2 col-xl-auto d-flex gap-2">
+                        <button type="submit" class="btn btn-sm btn-primary text-nowrap flex-fill">
+                            <i class="fa-solid fa-magnifying-glass"></i> 검색
+                        </button>
+                        <a class="btn btn-sm btn-outline-secondary text-nowrap" th:href="@{/admin/atheletes}"
+                           title="조건 초기화"><i class="fa-solid fa-rotate-left"></i></a>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- 검색 결과 -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white small text-body-secondary">
+                검색 결과 <strong class="text-body" th:text="${#numbers.formatInteger(nav.totalElements, 1, 'COMMA')}">0</strong>명
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="text-center">번호</th>
+                        <th>선수명</th>
+                        <th>종목</th>
+                        <th>소속팀</th>
+                        <th class="text-center">상태</th>
+                        <th class="text-center">보험 가입</th>
+                        <th class="text-center">이탈 위험</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="a : ${athletes.content}">
+                        <td class="text-center" th:text="${a.athleteId}">1</td>
+                        <td>
+                            <a class="fw-semibold text-decoration-none" th:text="${a.athleteName}"
+                               th:href="@{/admin/atheletes/{id}(id=${a.athleteId}, sportId=${cond.sportId}, status=${cond.status}, keyword=${cond.keyword}, page=${nav.currentPage})}" title="선수 상세 보기">홍길동</a>
+                        </td>
+                        <td th:text="${a.sportName} ?: '-'">축구</td>
+                        <td th:text="${a.teamName} ?: '-'">서울 FC</td>
+                        <td class="text-center">
+                            <span class="badge"
+                                  th:classappend="${a.status == 'ACTIVE'} ? 'text-bg-success'
+                                                : (${a.status == 'RETIRED'} ? 'text-bg-secondary' : 'text-bg-warning')"
+                                  th:text="${a.statusLabel}">현역</span>
+                        </td>
+                        <td class="text-center">
+                            <span th:if="${a.insured}" class="badge text-bg-primary">
+                                <i class="fa-solid fa-shield-halved me-1"></i>가입</span>
+                            <span th:unless="${a.insured}" class="badge bg-light text-body-secondary border">미가입</span>
+                        </td>
+                        <td class="text-center">
+                            <th:block th:if="${a.riskLevel != null}">
+                                <span class="badge risk-badge" th:classappend="'risk-' + ${#strings.toLowerCase(a.riskLevel)}"
+                                      th:text="${a.riskLabel}">낮음</span>
+                                <small class="text-body-secondary ms-1"
+                                       th:text="${#numbers.formatPercent(a.churnProbability, 1, 1)}">12.3%</small>
+                            </th:block>
+                            <span th:if="${a.riskLevel == null and a.insured}" class="small text-body-secondary">미예측</span>
+                            <span th:if="${!a.insured}" class="text-body-secondary">-</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${athletes.empty}">
+                        <td colspan="7" class="text-center text-body-secondary py-5">검색 조건에 맞는 선수가 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <nav th:replace="~{fragments/pagination :: pagination(${nav})}"></nav>
+    </main>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

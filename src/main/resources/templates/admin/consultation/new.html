@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('상담 등록')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-wrapper">
+    <nav th:replace="~{fragments/sidebar :: sidebar('consultation')}"></nav>
+
+    <main class="admin-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="mb-0"><i class="fa-solid fa-comment-medical me-2"></i>상담 등록</h4>
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/consultation}">
+                <i class="fa-solid fa-list"></i> 상담 목록
+            </a>
+        </div>
+
+        <!-- 단계 표시 -->
+        <ol class="list-inline small mb-3">
+            <li class="list-inline-item" th:classappend="${customer == null} ? 'fw-semibold text-primary' : 'text-body-secondary'">
+                <span class="badge rounded-pill" th:classappend="${customer == null} ? 'text-bg-primary' : 'text-bg-secondary'">1</span> 고객 선택
+            </li>
+            <li class="list-inline-item text-body-secondary"><i class="fa-solid fa-angle-right"></i></li>
+            <li class="list-inline-item" th:classappend="${customer != null} ? 'fw-semibold text-primary' : 'text-body-secondary'">
+                <span class="badge rounded-pill" th:classappend="${customer != null} ? 'text-bg-primary' : 'text-bg-secondary'">2</span> 상담 입력
+            </li>
+        </ol>
+
+        <th:block th:replace="~{fragments/alerts :: flash}"></th:block>
+
+        <!-- ===================== 1단계: 고객 선택 ===================== -->
+        <th:block th:if="${customer == null}">
+            <form class="card shadow-sm mb-3" th:action="@{/admin/consultation/new}" method="get">
+                <div class="card-body">
+                    <label for="keyword" class="form-label small mb-1">고객 검색 (선수명 또는 소속팀)</label>
+                    <div class="d-flex gap-2" style="max-width: 480px">
+                        <input type="search" id="keyword" name="keyword" class="form-control form-control-sm"
+                               th:value="${keyword}" placeholder="예: 홍길동, 서울" autofocus>
+                        <button type="submit" class="btn btn-sm btn-primary text-nowrap">
+                            <i class="fa-solid fa-magnifying-glass"></i> 검색
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="card shadow-sm" th:if="${keyword != null and !#strings.isEmpty(keyword)}">
+                <div class="card-header bg-white small text-body-secondary">
+                    검색 결과 <strong class="text-body" th:text="${#numbers.formatInteger(nav.totalElements, 1, 'COMMA')}">0</strong>명
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>선수명</th>
+                            <th>종목</th>
+                            <th>소속팀</th>
+                            <th class="text-center">상태</th>
+                            <th class="text-center">보험 가입</th>
+                            <th class="text-center">선택</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="a : ${athletes.content}">
+                            <td class="fw-semibold" th:text="${a.athleteName}">홍길동</td>
+                            <td th:text="${a.sportName} ?: '-'">축구</td>
+                            <td th:text="${a.teamName} ?: '-'">서울 FC</td>
+                            <td class="text-center" th:text="${a.statusLabel}">현역</td>
+                            <td class="text-center">
+                                <span th:if="${a.insured}" class="badge text-bg-primary">가입</span>
+                                <span th:unless="${a.insured}" class="badge bg-light text-body-secondary border">미가입</span>
+                            </td>
+                            <td class="text-center">
+                                <a class="btn btn-sm btn-outline-primary py-0"
+                                   th:href="@{/admin/consultation/new(athleteId=${a.athleteId})}">선택</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${athletes.empty}">
+                            <td colspan="6" class="text-center text-body-secondary py-5">검색 결과가 없습니다.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <nav th:if="${keyword != null and !#strings.isEmpty(keyword)}"
+                 th:replace="~{fragments/pagination :: pagination(${nav})}"></nav>
+
+            <p class="text-body-secondary small" th:unless="${keyword != null and !#strings.isEmpty(keyword)}">
+                <i class="fa-solid fa-circle-info me-1"></i> 상담할 고객을 선수명이나 소속팀으로 검색한 뒤 선택해 주세요.
+            </p>
+        </th:block>
+
+        <!-- ===================== 2단계: 상담 입력 ===================== -->
+        <form th:if="${customer != null}" th:action="@{/admin/consultation/new}" th:object="${form}"
+              method="post" novalidate>
+            <input type="hidden" th:field="*{athleteId}">
+
+            <div class="alert alert-danger py-2 small" th:if="${#fields.hasAnyErrors()}">
+                <i class="fa-solid fa-circle-exclamation me-1"></i> 입력값을 확인해 주세요.
+                <span th:if="${#fields.hasErrors('athleteId')}" th:errors="*{athleteId}"></span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-xl-4">
+                    <div th:replace="~{admin/consultation/form-fields :: customerCard(true)}"></div>
+                </div>
+                <div class="col-12 col-xl-8">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">
+                            <i class="fa-solid fa-comments me-1 text-primary"></i> 상담 정보
+                        </div>
+                        <div class="card-body">
+                            <div th:replace="~{admin/consultation/form-fields :: fields}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a class="btn btn-outline-secondary" th:href="@{/admin/consultation}">취소</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> 등록
+                </button>
+            </div>
+        </form>
+    </main>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/consultation-form.js}"></script>
+</body>
+</html>

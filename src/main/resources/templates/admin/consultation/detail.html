@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('고객 상담 상세')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-wrapper"
+     th:with="c=${d.consultation()}, a=${d.consultation().athlete}, p=${d.consultation().policies},
+              cp=${d.policyPrediction()}, history=${d.history()}">
+    <nav th:replace="~{fragments/sidebar :: sidebar('consultation')}"></nav>
+
+    <main class="admin-content">
+        <!-- 제목 -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="mb-0">
+                <i class="fa-solid fa-headset me-2"></i>고객 상담 상세
+                <small class="text-body-secondary fs-6 ms-1" th:text="'#' + ${c.consultationId}">#1</small>
+            </h4>
+            <div class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-secondary"
+                   th:href="@{/admin/consultation(keyword=${cond.keyword}, type=${cond.type}, status=${cond.status}, page=${cond.page})}">
+                    <i class="fa-solid fa-list"></i> 목록
+                </a>
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/atheletes/{id}(id=${a.athleteId})}">
+                    <i class="fa-solid fa-person-running"></i> 선수 상세
+                </a>
+                <a class="btn btn-sm btn-primary" th:href="@{/admin/consultation/new(athleteId=${a.athleteId})}">
+                    <i class="fa-solid fa-comment-medical"></i> 이 고객 상담 등록
+                </a>
+                <a class="btn btn-sm btn-outline-primary"
+                   th:href="@{/admin/consultation/{id}/edit(id=${c.consultationId}, keyword=${cond.keyword}, type=${cond.type}, status=${cond.status}, page=${cond.page})}">
+                    <i class="fa-solid fa-pen"></i> 수정
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                        data-bs-toggle="modal" data-bs-target="#deleteModal">
+                    <i class="fa-solid fa-trash-can"></i> 삭제
+                </button>
+            </div>
+        </div>
+
+        <th:block th:replace="~{fragments/alerts :: flash}"></th:block>
+
+        <div class="row g-3 mb-3">
+            <!-- 상담 내용 -->
+            <div class="col-12 col-xl-7">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold"><i class="fa-solid fa-comments me-1 text-primary"></i> 상담 내용</span>
+                        <span class="badge" th:if="${c.consultationStatus != null}"
+                              th:classappend="${c.consultationStatus.badge}" th:text="${c.consultationStatus.label}">상담 완료</span>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-3 detail-list">
+                            <dt class="col-4 col-md-3">상담일시</dt>
+                            <dd class="col-8 col-md-9" th:text="${#temporals.format(c.consultationDate, 'yyyy-MM-dd HH:mm')} ?: '-'">2026-01-01 10:00</dd>
+                            <dt class="col-4 col-md-3">상담 유형</dt>
+                            <dd class="col-8 col-md-9">
+                                <span class="badge border"
+                                      th:classappend="${c.consultationType?.name() == 'COMPLAINT'} ? 'bg-danger-subtle text-danger-emphasis border-danger-subtle' : 'bg-light text-body'"
+                                      th:text="${c.consultationType?.label} ?: '-'">문의</span>
+                            </dd>
+                            <dt class="col-4 col-md-3">만족도</dt>
+                            <dd class="col-8 col-md-9">
+                                <th:block th:if="${c.satisfactionScore != null}">
+                                    <span class="text-warning" aria-hidden="true">
+                                        <i th:each="n : ${#numbers.sequence(1, 5)}"
+                                           th:class="${n <= c.satisfactionScore} ? 'fa-solid fa-star' : 'fa-regular fa-star'"></i>
+                                    </span>
+                                    <span class="ms-1" th:text="${c.satisfactionScore} + ' / 5'">4 / 5</span>
+                                </th:block>
+                                <span th:unless="${c.satisfactionScore != null}">-</span>
+                            </dd>
+                        </dl>
+                        <div class="small text-body-secondary mb-1">상담 내용</div>
+                        <div class="border rounded p-3 bg-body-tertiary" style="white-space: pre-wrap; min-height: 6rem"
+                             th:text="${c.content} ?: '(내용 없음)'">보험료 및 보장 상담</div>
+                    </div>
+                    <!-- 상태 변경 -->
+                    <div class="card-footer bg-white">
+                        <form id="statusForm" method="post" class="d-flex flex-wrap align-items-center gap-2"
+                              th:action="@{/admin/consultation/{id}/status(id=${c.consultationId}, keyword=${cond.keyword}, type=${cond.type}, status=${cond.status}, page=${cond.page})}">
+                            <label for="newStatus" class="small text-body-secondary mb-0 me-1">
+                                <i class="fa-solid fa-arrows-rotate me-1"></i>상태 변경
+                            </label>
+                            <select id="newStatus" name="newStatus" class="form-select form-select-sm w-auto"
+                                    th:attr="data-current=${c.consultationStatus}">
+                                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"
+                                        th:selected="${s == c.consultationStatus}">상담 완료</option>
+                            </select>
+                            <button type="submit" id="statusSubmit" class="btn btn-sm btn-primary" disabled>
+                                <i class="fa-solid fa-check"></i> 변경
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 고객 정보 -->
+            <div class="col-12 col-xl-5">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-id-card me-1 text-primary"></i> 고객 정보
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0 detail-list">
+                            <dt class="col-4">고객명</dt>
+                            <dd class="col-8">
+                                <a class="fw-semibold text-decoration-none" th:text="${a.user.name}"
+                                   th:href="@{/admin/atheletes/{id}(id=${a.athleteId})}">홍길동</a>
+                                <span class="badge ms-1"
+                                      th:classappend="${a.status?.name() == 'ACTIVE'} ? 'text-bg-success'
+                                                    : (${a.status?.name() == 'RETIRED'} ? 'text-bg-secondary' : 'text-bg-warning')"
+                                      th:text="${a.status?.label} ?: '-'">현역</span>
+                            </dd>
+                            <dt class="col-4">종목</dt>
+                            <dd class="col-8" th:text="${a.sport?.sportName} ?: '-'">축구</dd>
+                            <dt class="col-4">소속팀</dt>
+                            <dd class="col-8" th:text="${a.team?.teamName} ?: '-'">서울 FC</dd>
+                            <dt class="col-4">연락처</dt>
+                            <dd class="col-8" th:text="${a.user.phone} ?: '-'">010-0000-0000</dd>
+                            <dt class="col-4">이메일</dt>
+                            <dd class="col-8 text-break" th:text="${a.user.email} ?: '-'">user@example.com</dd>
+                            <dt class="col-4">상담 이력</dt>
+                            <dd class="col-8 mb-0">
+                                <span th:text="${history.size()} + '건'">5건</span>
+                                <small class="text-body-secondary"
+                                       th:text="'(불만 ' + ${d.complaintCount} + '건 · 평균 만족도 ' + (${d.averageSatisfaction} ?: '-') + ')'">(불만 1건 · 평균 만족도 3.4)</small>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <!-- 상담 대상 계약 -->
+            <div class="col-12 col-xl-7">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-file-contract me-1 text-primary"></i> 상담 대상 계약
+                    </div>
+                    <div class="card-body" th:if="${p != null}">
+                        <dl class="row mb-0 detail-list">
+                            <dt class="col-4 col-md-3">계약번호</dt>
+                            <dd class="col-8 col-md-9">
+                                <span th:text="${p.policyNumber}">POL-000001</span>
+                                <span class="badge ms-1" th:classappend="${@codeLabels.policyStatusBadge(p.policyStatus)}"
+                                      th:text="${@codeLabels.policyStatus(p.policyStatus)}">유효</span>
+                            </dd>
+                            <dt class="col-4 col-md-3">보험 상품</dt>
+                            <dd class="col-8 col-md-9">
+                                <span th:text="${p.product?.productName} ?: '-'">스포츠 종합보험</span>
+                                <small class="text-body-secondary" th:if="${p.product != null}"
+                                       th:text="'(' + ${p.product.productType} + ' · ' + ${p.product.companies?.companyName} + ')'"></small>
+                            </dd>
+                            <dt class="col-4 col-md-3">계약 기간</dt>
+                            <dd class="col-8 col-md-9">
+                                <span th:text="${#temporals.format(p.startDate, 'yyyy-MM-dd')}">2025-01-01</span> ~
+                                <span th:text="${#temporals.format(p.endDate, 'yyyy-MM-dd')} ?: ''">2026-01-01</span>
+                            </dd>
+                            <dt class="col-4 col-md-3">월 보험료</dt>
+                            <dd class="col-8 col-md-9"
+                                th:text="${p.monthlyPremium != null} ? ${#numbers.formatDecimal(p.monthlyPremium, 1, 'COMMA', 0, 'POINT')} + ' 원' : '-'">120,000 원</dd>
+                            <th:block th:if="${p.cancelReason != null}">
+                                <dt class="col-4 col-md-3">해지 사유</dt>
+                                <dd class="col-8 col-md-9 mb-0" th:text="${p.cancelReason}"></dd>
+                            </th:block>
+                        </dl>
+                    </div>
+                    <div class="card-body text-body-secondary text-center py-5" th:if="${p == null}">
+                        연결된 계약이 없습니다.
+                    </div>
+                </div>
+            </div>
+
+            <!-- 계약 이탈 위험도 -->
+            <div class="col-12 col-xl-5">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="fa-solid fa-chart-line me-1 text-primary"></i> 계약 이탈 위험도
+                    </div>
+                    <div class="card-body" th:if="${cp != null}">
+                        <div class="d-flex justify-content-between align-items-end mb-2">
+                            <div>
+                                <div class="small text-body-secondary">이탈 확률</div>
+                                <div class="fs-2 fw-semibold" th:text="${cp.probabilityPercent} + '%'">26.1%</div>
+                            </div>
+                            <span class="badge risk-badge fs-6" th:classappend="${cp.riskCss}">
+                                <i class="fa-solid me-1" th:classappend="${cp.riskIcon}"></i>
+                                <span th:text="${cp.riskLabel}">낮음</span>
+                            </span>
+                        </div>
+                        <div class="progress progress-lg" role="progressbar" aria-label="이탈 확률"
+                             th:attr="aria-valuenow=${cp.probabilityPercent}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar risk-bar" th:classappend="${cp.riskCss}"
+                                 th:style="'width: ' + ${cp.probabilityPercent} + '%'"></div>
+                        </div>
+                        <div class="risk-scale mt-1" aria-hidden="true">
+                            <span style="left:0">0</span>
+                            <span style="left:30%">30</span>
+                            <span style="left:60%">60</span>
+                            <span style="left:80%">80</span>
+                            <span style="left:100%">100%</span>
+                        </div>
+                        <div class="small text-body-secondary mt-2"
+                             th:text="${#temporals.format(cp.predictedAt, 'yyyy-MM-dd')} + ' 예측 · ' + ${cp.predictionHorizonDays} + '일 이내 이탈 기준'">2026-01-01 예측</div>
+                    </div>
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center text-body-secondary py-5"
+                         th:if="${cp == null}">
+                        <i class="fa-solid fa-chart-line fa-2x mb-2"></i>
+                        이 계약의 이탈 예측 데이터가 없습니다.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 같은 고객의 상담 이력 -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">
+                <i class="fa-solid fa-clock-rotate-left me-1 text-primary"></i> 고객 상담 이력
+                <small class="text-body-secondary fw-normal" th:text="'(' + ${history.size()} + '건, 최근 상담부터)'"></small>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="text-center">번호</th>
+                        <th class="text-center">상담일</th>
+                        <th>계약번호</th>
+                        <th class="text-center">상담 유형</th>
+                        <th>상담 내용</th>
+                        <th class="text-center">만족도</th>
+                        <th class="text-center">상태</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="h : ${history}" th:classappend="${h.consultationId == c.consultationId} ? 'table-primary'">
+                        <td class="text-center">
+                            <span th:if="${h.consultationId == c.consultationId}" class="fw-semibold"
+                                  th:text="${h.consultationId}" title="현재 상담">1</span>
+                            <a th:unless="${h.consultationId == c.consultationId}" class="text-decoration-none"
+                               th:href="@{/admin/consultation/{id}(id=${h.consultationId}, keyword=${cond.keyword}, type=${cond.type}, status=${cond.status}, page=${cond.page})}"
+                               th:text="${h.consultationId}">2</a>
+                        </td>
+                        <td class="text-center text-nowrap" th:text="${#temporals.format(h.consultationDate, 'yyyy-MM-dd')} ?: '-'">2026-01-01</td>
+                        <td class="text-nowrap" th:text="${h.policies?.policyNumber} ?: '-'">POL-000001</td>
+                        <td class="text-center">
+                            <span class="badge border"
+                                  th:classappend="${h.consultationType?.name() == 'COMPLAINT'} ? 'bg-danger-subtle text-danger-emphasis border-danger-subtle' : 'bg-light text-body'"
+                                  th:text="${h.consultationType?.label} ?: '-'">문의</span>
+                        </td>
+                        <td class="small text-body-secondary text-truncate" style="max-width: 280px" th:text="${h.content} ?: '-'">보험료 및 보장 상담</td>
+                        <td class="text-center text-nowrap small" th:text="${h.satisfactionScore != null} ? ${h.satisfactionScore} + ' / 5' : '-'">4 / 5</td>
+                        <td class="text-center">
+                            <span class="badge" th:if="${h.consultationStatus != null}"
+                                  th:classappend="${h.consultationStatus.badge}" th:text="${h.consultationStatus.label}">상담 완료</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- 삭제 확인 모달 -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">
+                        <i class="fa-solid fa-trash-can text-danger me-1"></i> 상담 삭제
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">다음 상담을 삭제하시겠습니까?</p>
+                    <ul class="small mb-2">
+                        <li th:text="'상담 #' + ${c.consultationId} + ' · ' + ${#temporals.format(c.consultationDate, 'yyyy-MM-dd')}">상담 #1</li>
+                        <li th:text="'고객: ' + ${a.user.name} + (${p != null} ? ' · ' + ${p.policyNumber} : '')">고객</li>
+                        <li th:text="'유형/상태: ' + (${c.consultationType?.label} ?: '-') + ' / ' + (${c.consultationStatus?.label} ?: '-')">유형</li>
+                    </ul>
+                    <p class="small text-danger mb-0">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i> 삭제한 상담은 복구할 수 없습니다.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <form method="post" class="d-inline"
+                          th:action="@{/admin/consultation/{id}/delete(id=${c.consultationId}, keyword=${cond.keyword}, type=${cond.type}, status=${cond.status}, page=${cond.page})}">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fa-solid fa-trash-can"></i> 삭제
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+    // 현재와 다른 상태를 골랐을 때만 '변경' 활성화, 제출 전 확인
+    (function () {
+        const form = document.getElementById('statusForm');
+        const select = document.getElementById('newStatus');
+        const button = document.getElementById('statusSubmit');
+        if (!form || !select || !button) return;
+
+        const current = select.dataset.current;
+        const sync = function () { button.disabled = select.value === current; };
+        select.addEventListener('change', sync);
+        sync();
+
+        form.addEventListener('submit', function (e) {
+            const label = select.selectedOptions[0].text;
+            if (!confirm("상담 상태를 '" + label + "'(으)로 변경하시겠습니까?")) {
+                e.preventDefault();
+            }
+        });
+    })();
+</script>
+</body>
+</html>
