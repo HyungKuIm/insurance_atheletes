@@ -31,7 +31,7 @@
         <h6 class="sidebar-heading px-3 mt-4 mb-1 text-body-secondary text-uppercase">보험</h6>
         <ul class="nav flex-column">
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${menu == 'policies'} ? 'active'" href="#">
+                <a class="nav-link" th:classappend="${menu == 'policies'} ? 'active'" th:href="@{/admin/policies}">
                     <i class="fa-solid fa-file-contract fa-fw me-2"></i> 보험 계약
                 </a>
             </li>

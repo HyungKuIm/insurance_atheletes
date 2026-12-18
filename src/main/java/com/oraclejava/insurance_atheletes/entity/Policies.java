@@ -84,4 +84,47 @@ public class Policies {
         this.history = history;
         this.claim = claim;
     }
+
+    // ===== 관리자 화면 (계약 상세) 에서 쓰는 도메인 메서드 =====
+
+    /** 갱신 계약 생성: 같은 선수·상품, 이전 계약 연결, 상태 ACTIVE */
+    public static Policies renewOf(Policies previous, String policyNumber, Products product,
+                                   LocalDate startDate, LocalDate endDate, BigDecimal monthlyPremium) {
+        Policies p = new Policies();
+        p.athlete = previous.athlete;
+        p.product = product;
+        p.policies = previous;
+        p.policyNumber = policyNumber;
+        p.startDate = startDate;
+        p.endDate = endDate;
+        p.monthlyPremium = monthlyPremium;
+        p.policyStatus = PolicyStatus.ACTIVE;
+        p.createdAt = LocalDateTime.now();
+        return p;
+    }
+
+    /** 계약 정보 수정 (상품·월 보험료·기간) */
+    public void updateTerms(Products product, BigDecimal monthlyPremium, LocalDate startDate, LocalDate endDate) {
+        this.product = product;
+        this.monthlyPremium = monthlyPremium;
+        this.startDate = startDate;
+        this.endDate = endDate;
+    }
+
+    /** 상태 변경 (이력 기록은 서비스에서) */
+    public void changeStatus(PolicyStatus status) {
+        this.policyStatus = status;
+    }
+
+    /** 계약 해지 */
+    public void cancel(LocalDate canceledDate, String cancelReason) {
+        this.policyStatus = PolicyStatus.CANCELED;
+        this.canceledDate = canceledDate;
+        this.cancelReason = cancelReason;
+    }
+
+    /** 이전(갱신 전) 계약 — 필드명 'policies' 가 의미를 드러내지 않아 별칭 제공 */
+    public Policies getPreviousPolicy() {
+        return policies;
+    }
 }

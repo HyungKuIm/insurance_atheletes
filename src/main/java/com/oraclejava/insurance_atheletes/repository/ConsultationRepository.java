@@ -71,6 +71,9 @@ public interface ConsultationRepository extends JpaRepository<Consultation, Long
             """)
     List<Consultation> findByAthleteId(@Param("athleteId") Long athleteId);
 
+    /** 계약에 대한 특정 유형 상담 건수 (예: 불만) */
+    long countByPolicies_PolicyIdAndConsultationType(Long policyId, ConsultationType type);
+
     /** 상태별 상담 건수 [status, count] (상단 요약용) */
     @Query("select c.consultationStatus, count(c) from Consultation c group by c.consultationStatus")
     List<Object[]> countGroupByStatus();

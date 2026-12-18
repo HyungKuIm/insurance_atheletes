@@ -16,4 +16,7 @@ public interface PaymentRepository extends JpaRepository<Payments, Long> {
                and pm.paidAt is not null
             """)
     BigDecimal sumPaidPremiumByAthleteId(@Param("athleteId") Long athleteId);
+
+    /** 계약의 보험료 납부 내역 (최근 납기부터) */
+    java.util.List<Payments> findByPolicies_PolicyIdOrderByDueDateDescPaymentIdDesc(Long policyId);
 }
