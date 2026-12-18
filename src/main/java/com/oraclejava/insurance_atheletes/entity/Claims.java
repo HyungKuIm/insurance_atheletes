@@ -24,6 +24,8 @@ public class Claims {
     private BigDecimal approvedAmount;
 
     private LocalDateTime claimDate;
+    /** insurance_claims 테이블에 processed_at 컬럼이 없어 매핑 제외 */
+    @Transient
     private LocalDateTime processedAt;
 
     private String rejectionReason;

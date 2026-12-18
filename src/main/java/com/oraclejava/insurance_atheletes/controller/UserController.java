@@ -1,5 +1,6 @@
 package com.oraclejava.insurance_atheletes.controller;
 
+import com.oraclejava.insurance_atheletes.dto.PageNav;
 import com.oraclejava.insurance_atheletes.dto.UserCreateForm;
 import com.oraclejava.insurance_atheletes.dto.UserUpdateForm;
 import com.oraclejava.insurance_atheletes.entity.Athlete;
@@ -8,6 +9,7 @@ import com.oraclejava.insurance_atheletes.entity.User;
 import com.oraclejava.insurance_atheletes.exception.DeleteNotAllowedException;
 import com.oraclejava.insurance_atheletes.exception.FieldValidationException;
 import com.oraclejava.insurance_atheletes.service.UserService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -16,44 +18,30 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.web.util.UriComponentsBuilder;
-
-import java.util.Optional;
 
 @Controller
 @RequestMapping("/admin/users")
 @RequiredArgsConstructor
 public class UserController {
 
-    /** 페이지 번호 블록 크기 (1~10, 11~20 ...) */
-    private static final int PAGE_BLOCK = 10;
-
     private final UserService userService;
 
     @GetMapping
     public String list(@RequestParam(defaultValue = "1") int page,
                        @RequestParam(required = false) String keyword,
+                       HttpServletRequest request,
                        Model model) {
         Page<User> users = userService.getUserList(page, keyword);
+        PageNav nav = PageNav.of(users, request);
 
         // 마지막 페이지의 회원을 삭제한 경우 등, 범위를 벗어난 페이지는 마지막 페이지로 이동
-        if (users.isEmpty() && page > 1 && users.getTotalPages() > 0) {
-            return "redirect:" + UriComponentsBuilder.fromPath("/admin/users")
-                    .queryParam("page", users.getTotalPages())
-                    .queryParamIfPresent("keyword", Optional.ofNullable(keyword))
-                    .encode().toUriString();
+        if (PageNav.isOutOfRange(users, page)) {
+            return "redirect:" + nav.url(users.getTotalPages());
         }
 
-        int current = users.getNumber() + 1;
-        int totalPages = Math.max(users.getTotalPages(), 1);
-        int startPage = ((current - 1) / PAGE_BLOCK) * PAGE_BLOCK + 1;
-        int endPage = Math.min(startPage + PAGE_BLOCK - 1, totalPages);
-
         model.addAttribute("users", users);
-        model.addAttribute("currentPage", current);
-        model.addAttribute("totalPages", totalPages);
-        model.addAttribute("startPage", startPage);
-        model.addAttribute("endPage", endPage);
+        model.addAttribute("nav", nav);
+        model.addAttribute("currentPage", nav.getCurrentPage());
         model.addAttribute("keyword", keyword);
         return "admin/users/list";
     }

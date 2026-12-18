@@ -25,6 +25,8 @@ public class Policies {
     private String policyNumber;
     private String cancelReason;
 
+    /** DB 컬럼명이 'canceled_data'(오타) */
+    @Column(name = "canceled_data")
     private LocalDate canceledDate;
     private LocalDateTime createdAt;
     private LocalDate startDate;

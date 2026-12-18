@@ -1,18 +1,24 @@
 package com.oraclejava.insurance_atheletes.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Table(name = "rehabilitation_records")
 @Entity
-@Data
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class RehabilitationRecords {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long rehabilitationId;
+
+    /** 치료일 (DATE) */
+    private LocalDate treatmentDate;
 
     private BigDecimal treatmentCost;
     private int recoveryProgress;
@@ -20,8 +26,9 @@ public class RehabilitationRecords {
     private String treatmentType;
     private String notes;
 
-    private LocalDateTime expectedReturnDate;
-    private LocalDateTime ActualReturnDate;
+    /** DB 컬럼이 DATE 타입이라 LocalDate */
+    private LocalDate expectedReturnDate;
+    private LocalDate actualReturnDate;
 
     @Enumerated(EnumType.STRING)
     private RehabilitationStatus rehabilitationStatus;
@@ -34,19 +41,20 @@ public class RehabilitationRecords {
     @JoinColumn(name = "hospital_id")
     private Hospitals hospital;
 
-    public void update(Long rehabilitationId, BigDecimal treatmentCost,
+    public void update(Long rehabilitationId, LocalDate treatmentDate, BigDecimal treatmentCost,
                                  int recoveryProgress, String treatmentType,
-                                 String notes, LocalDateTime expectedReturnDate,
-                                 LocalDateTime actualReturnDate,
+                                 String notes, LocalDate expectedReturnDate,
+                                 LocalDate actualReturnDate,
                                  RehabilitationStatus rehabilitationStatus,
                                  Injuries injuries, Hospitals hospital) {
         this.rehabilitationId = rehabilitationId;
+        this.treatmentDate = treatmentDate;
         this.treatmentCost = treatmentCost;
         this.recoveryProgress = recoveryProgress;
         this.treatmentType = treatmentType;
         this.notes = notes;
         this.expectedReturnDate = expectedReturnDate;
-        ActualReturnDate = actualReturnDate;
+        this.actualReturnDate = actualReturnDate;
         this.rehabilitationStatus = rehabilitationStatus;
         this.injuries = injuries;
         this.hospital = hospital;

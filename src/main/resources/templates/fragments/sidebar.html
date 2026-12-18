@@ -22,7 +22,7 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${menu == 'athletes'} ? 'active'" href="#">
+                <a class="nav-link" th:classappend="${menu == 'athletes'} ? 'active'" th:href="@{/admin/atheletes}">
                     <i class="fa-solid fa-person-running fa-fw me-2"></i> 프로선수 관리
                 </a>
             </li>
@@ -50,7 +50,7 @@
         <h6 class="sidebar-heading px-3 mt-4 mb-1 text-body-secondary text-uppercase">이탈방지</h6>
         <ul class="nav flex-column">
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${menu == 'consultation'} ? 'active'" href="#">
+                <a class="nav-link" th:classappend="${menu == 'consultation'} ? 'active'" th:href="@{/admin/consultation}">
                     <i class="fa-solid fa-file-contract fa-fw me-2"></i> 고객 상담
                 </a>
             </li>

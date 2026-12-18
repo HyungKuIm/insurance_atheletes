@@ -83,3 +83,38 @@ body {
     font-size: .9rem;
     margin-bottom: .75rem;
 }
+
+/* 이탈 위험도 배지 */
+.risk-badge.risk-low { background-color: var(--bs-success); color: #fff; }
+.risk-badge.risk-medium { background-color: var(--bs-warning); color: #212529; }
+.risk-badge.risk-high { background-color: #fd7e14; color: #fff; }
+.risk-badge.risk-critical { background-color: var(--bs-danger); color: #fff; }
+
+/* 이탈 확률 프로그레스바 (위험도 색 = status 색, 항상 라벨·아이콘과 함께 표시) */
+.risk-bar.risk-low { background-color: var(--bs-success); }
+.risk-bar.risk-medium { background-color: var(--bs-warning); }
+.risk-bar.risk-high { background-color: #fd7e14; }
+.risk-bar.risk-critical { background-color: var(--bs-danger); }
+
+.progress.progress-lg { height: 14px; }
+.progress.progress-sm { height: 6px; }
+
+/* 이탈 확률 눈금 (위험도 구간 경계 30 / 60 / 80%) */
+.risk-scale { position: relative; height: 1.1rem; font-size: .7rem; color: var(--bs-secondary-color); }
+.risk-scale span { position: absolute; transform: translateX(-50%); }
+.risk-scale span:first-child { transform: none; }
+.risk-scale span:last-child { transform: translateX(-100%); }
+
+/* 요약 지표 타일 */
+.stat-tile .stat-label { font-size: .8rem; color: var(--bs-secondary-color); }
+.stat-tile .stat-value { font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+.stat-tile .stat-sub { font-size: .75rem; color: var(--bs-secondary-color); }
+.stat-tile .stat-icon { width: 2.5rem; height: 2.5rem; border-radius: .5rem; display: flex;
+    align-items: center; justify-content: center; background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); }
+
+.rehab-row > td { background-color: var(--bs-tertiary-bg) !important; }
+
+/* 클릭 가능한 요약 타일 (고객 상담 상태 필터) */
+.stat-link { transition: border-color .15s, box-shadow .15s; }
+.stat-link:hover { border-color: var(--bs-primary); }
+.stat-link.stat-selected { border-color: var(--bs-primary); box-shadow: 0 0 0 .15rem rgba(13, 110, 253, .2) !important; }

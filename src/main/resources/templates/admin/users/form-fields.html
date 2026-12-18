@@ -100,7 +100,7 @@
             <label for="athleteStatus" class="form-label">선수 상태 <span class="text-danger">*</span></label>
             <select class="form-select" th:field="*{athleteStatus}" th:errorclass="is-invalid">
                 <option value="">선택</option>
-                <option th:each="st : ${athleteStatuses}" th:value="${st}" th:text="${st}">ACTIVE</option>
+                <option th:each="st : ${athleteStatuses}" th:value="${st}" th:text="${st.label}">ACTIVE</option>
             </select>
             <div class="invalid-feedback" th:errors="*{athleteStatus}"></div>
         </div>
