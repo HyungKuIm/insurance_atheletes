@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 
 @Entity
 @Table(name = "athletes")
@@ -46,15 +49,12 @@ public class Athlete {
     @JoinColumn(name = "sport_id")
     private Sport sport;
 
-    public static Athlete create(User user, Sport sport, Team team, String position, String gender,
-                                 LocalDate birthDate, LocalDate debutDate,
-                                 BigDecimal annualSalary, AthleteStatus status) {
-        Athlete athlete = new Athlete();
-        athlete.user = user;
-        athlete.update(sport, team, position, gender, birthDate, debutDate, annualSalary, status);
-        return athlete;
-    }
+    @ManyToOne
+    private Policies policies;
 
+    @OneToMany(mappedBy = "athlete")
+    private List<Injuries> injuries = new ArrayList<>();
+  
     public void update(Sport sport, Team team, String position, String gender,
                        LocalDate birthDate, LocalDate debutDate,
                        BigDecimal annualSalary, AthleteStatus status) {
