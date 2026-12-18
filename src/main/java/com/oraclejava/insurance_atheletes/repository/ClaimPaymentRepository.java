@@ -22,4 +22,7 @@ public interface ClaimPaymentRepository extends JpaRepository<ClaimPayment, Long
     default BigDecimal sumPaidByAthleteId(Long athleteId) {
         return sumPaidByAthleteId(athleteId, ClaimPaymentStatus.PAID);
     }
+
+    /** 청구의 보험금 지급 내역 (최근부터) */
+    java.util.List<ClaimPayment> findByClaims_ClaimIdOrderByPaymentDateDescClaimPaymentIdDesc(Long claimId);
 }

@@ -17,4 +17,13 @@ public interface RehabilitationRecordsRepository extends JpaRepository<Rehabilit
              order by r.treatmentDate desc, r.rehabilitationId desc
             """)
     List<RehabilitationRecords> findByAthleteId(@Param("athleteId") Long athleteId);
+
+    /** 부상 1건의 재활 기록 (병원 fetch join, 최근 치료부터) */
+    @Query("""
+            select r from RehabilitationRecords r
+              left join fetch r.hospital
+             where r.injuries.injuryId = :injuryId
+             order by r.treatmentDate desc, r.rehabilitationId desc
+            """)
+    List<RehabilitationRecords> findByInjuryId(@Param("injuryId") Long injuryId);
 }

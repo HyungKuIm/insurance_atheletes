@@ -35,3 +35,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### 업로드 파일 (보험금 청구 제출 서류) ###
+uploads/

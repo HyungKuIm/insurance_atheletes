@@ -36,7 +36,7 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${menu == 'claims'} ? 'active'" href="#">
+                <a class="nav-link" th:classappend="${menu == 'claims'} ? 'active'" th:href="@{/admin/claims}">
                     <i class="fa-solid fa-file-invoice-dollar fa-fw me-2"></i> 보험금 청구
                 </a>
             </li>
