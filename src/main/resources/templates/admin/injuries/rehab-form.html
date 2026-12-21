@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${rehabilitationId == null} ? '재활 기록 등록' : '재활 기록 수정')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-wrapper" th:with="i=${injury}, a=${injury.athlete}">
+    <nav th:replace="~{fragments/sidebar :: sidebar('injuries')}"></nav>
+
+    <main class="admin-content">
+        <h4 class="mb-3">
+            <i class="fa-solid fa-heart-pulse me-2"></i><span th:text="${rehabilitationId == null} ? '재활 기록 등록' : '재활 기록 수정'">재활 기록 등록</span>
+        </h4>
+
+        <!-- 등록: /rehabilitations/new, 수정: /rehabilitations/{id}/edit -->
+        <form method="post" th:object="${form}" id="rehabForm"
+              th:with="target=${rehabilitationId == null} ? 'new' : ${rehabilitationId} + '/edit'"
+              th:action="@{'/admin/injuries/' + ${i.injuryId} + '/rehabilitations/' + ${target}(keyword=${cond.keyword}, status=${cond.status}, accidentType=${cond.accidentType}, sportId=${cond.sportId}, page=${cond.page})}">
+
+            <div class="alert alert-danger py-2 small" th:if="${#fields.hasAnyErrors()}">
+                <i class="fa-solid fa-circle-exclamation me-1"></i> 입력값을 확인해 주세요.
+            </div>
+
+            <div class="row g-3">
+                <!-- 대상 부상 (변경 불가) -->
+                <div class="col-12 col-xl-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">
+                            <i class="fa-solid fa-user-injured me-1 text-primary"></i> 대상 부상
+                        </div>
+                        <div class="card-body">
+                            <div class="fs-5 fw-bold mb-2" th:text="${a.user.name}">홍길동</div>
+                            <dl class="row mb-0 detail-list small">
+                                <dt class="col-4">종목</dt>
+                                <dd class="col-8" th:text="${a.sport?.sportName} ?: '-'">축구</dd>
+                                <dt class="col-4">부상명</dt>
+                                <dd class="col-8" th:text="${i.injuryType} + ' · ' + ${i.body_part}">인대 손상 · 발목</dd>
+                                <dt class="col-4">부상일</dt>
+                                <dd class="col-8" th:text="${#temporals.format(i.injuryDate, 'yyyy-MM-dd')}">2026-01-01</dd>
+                                <dt class="col-4">예상 회복</dt>
+                                <dd class="col-8" th:text="${i.expectedRecoveryDays} + '일'">60일</dd>
+                                <dt class="col-4">상태</dt>
+                                <dd class="col-8 mb-0"><span class="badge" th:classappend="${@codeLabels.injuryStatusBadge(i.injuryStatus)}"
+                                                             th:text="${@codeLabels.injuryStatus(i.injuryStatus)}">치료 중</span></dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 재활 기록 -->
+                <div class="col-12 col-xl-8">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">
+                            <i class="fa-solid fa-heart-pulse me-1 text-primary"></i> 재활 기록
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label for="treatmentDate" class="form-label">치료일 <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" th:field="*{treatmentDate}" th:errorclass="is-invalid" required>
+                                    <div class="invalid-feedback" th:errors="*{treatmentDate}"></div>
+                                </div>
+                                <div class="col-md-8">
+                                    <label for="hospitalId" class="form-label">병원</label>
+                                    <select class="form-select" th:field="*{hospitalId}" th:errorclass="is-invalid">
+                                        <option value="">선택 안 함</option>
+                                        <option th:each="hp : ${hospitals}" th:value="${hp.hospitalId}"
+                                                th:text="${hp.hospitalName} + ' · ' + ${hp.address}">재활센터</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{hospitalId}"></div>
+                                </div>
+                                <div class="col-md-8">
+                                    <label for="treatmentType" class="form-label">치료 내용 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" th:field="*{treatmentType}" th:errorclass="is-invalid"
+                                           maxlength="100" placeholder="예: 물리치료" required>
+                                    <div class="invalid-feedback" th:errors="*{treatmentType}"></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="treatmentCost" class="form-label">치료비 (원)</label>
+                                    <input type="number" class="form-control" th:field="*{treatmentCost}" th:errorclass="is-invalid" min="0" step="1">
+                                    <div class="invalid-feedback" th:errors="*{treatmentCost}"></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="rehabilitationStatus" class="form-label">재활 상태 <span class="text-danger">*</span></label>
+                                    <select class="form-select" th:field="*{rehabilitationStatus}" th:errorclass="is-invalid" required>
+                                        <option th:each="s : ${rehabStatuses}" th:value="${s}" th:text="${@codeLabels.rehabStatus(s)}">진행 중</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{rehabilitationStatus}"></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="recoveryProgress" class="form-label">회복 진행률 (%) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" th:field="*{recoveryProgress}" th:errorclass="is-invalid"
+                                           min="0" max="100" step="1" required>
+                                    <div class="invalid-feedback" th:errors="*{recoveryProgress}"></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="expectedReturnDate" class="form-label">복귀 예정일 <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" th:field="*{expectedReturnDate}" th:errorclass="is-invalid" required>
+                                    <div class="invalid-feedback" th:errors="*{expectedReturnDate}"></div>
+                                </div>
+                                <div class="col-md-4" id="actualReturnBox">
+                                    <label for="actualReturnDate" class="form-label">실제 복귀일 <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" th:field="*{actualReturnDate}" th:errorclass="is-invalid">
+                                    <div class="invalid-feedback" th:errors="*{actualReturnDate}"></div>
+                                </div>
+                                <div class="col-12">
+                                    <label for="notes" class="form-label">메모</label>
+                                    <textarea class="form-control" rows="3" maxlength="1000" th:field="*{notes}" th:errorclass="is-invalid"></textarea>
+                                    <div class="invalid-feedback" th:errors="*{notes}"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <a class="btn btn-outline-secondary"
+                   th:href="@{/admin/injuries/{id}(id=${i.injuryId}, keyword=${cond.keyword}, status=${cond.status}, accidentType=${cond.accidentType}, sportId=${cond.sportId}, page=${cond.page})}">취소</a>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> 저장</button>
+            </div>
+        </form>
+    </main>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+    // 재활 완료일 때만 실제 복귀일 입력 (완료로 바꾸면 진행률은 100%)
+    const rehabStatus = document.getElementById('rehabilitationStatus');
+    const syncReturnDate = function () {
+        const completed = rehabStatus.value === 'COMPLETED';
+        const input = document.getElementById('actualReturnDate');
+        document.getElementById('actualReturnBox').classList.toggle('d-none', !completed);
+        input.disabled = !completed;
+        input.required = completed;
+    };
+    rehabStatus.addEventListener('change', function () {
+        syncReturnDate();
+        if (rehabStatus.value === 'COMPLETED') document.getElementById('recoveryProgress').value = 100;
+    });
+    syncReturnDate();
+</script>
+</body>
+</html>

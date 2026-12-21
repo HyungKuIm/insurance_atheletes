@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('부상 및 재활 관리')}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-wrapper">
+    <nav th:replace="~{fragments/sidebar :: sidebar('injuries')}"></nav>
+
+    <main class="admin-content">
+        <h4 class="mb-3"><i class="fa-solid fa-kit-medical me-2"></i>부상 및 재활 관리</h4>
+
+        <th:block th:replace="~{fragments/alerts :: flash}"></th:block>
+
+        <!-- 상태별 건수 (전체 기준, 클릭하면 해당 상태로 검색) -->
+        <div class="row g-3 mb-3" th:with="st=${cond.status?.name()}">
+            <div class="col-6 col-xl-3">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${st == null} ? 'stat-selected'" th:href="@{/admin/injuries}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">전체 부상</span><i class="fa-solid fa-kit-medical text-body-secondary"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.total, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-xl-3">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${st == 'INJURED'} ? 'stat-selected'" th:href="@{/admin/injuries(status='INJURED')}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">부상 중</span><i class="fa-solid fa-user-injured text-danger"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.injured, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-xl-3">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${st == 'IN_TREATMENT'} ? 'stat-selected'" th:href="@{/admin/injuries(status='IN_TREATMENT')}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">치료 중</span><i class="fa-solid fa-stethoscope text-warning"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.inTreatment, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-xl-3">
+                <a class="card shadow-sm h-100 stat-tile text-decoration-none text-body stat-link"
+                   th:classappend="${st == 'RECOVERED'} ? 'stat-selected'" th:href="@{/admin/injuries(status='RECOVERED')}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between"><span class="stat-label">회복</span><i class="fa-solid fa-heart-circle-check text-success"></i></div>
+                        <div class="stat-value"><span th:text="${#numbers.formatInteger(summary.recovered, 1, 'COMMA')}">0</span><small class="fs-6 fw-normal"> 건</small></div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 검색 조건 -->
+        <form class="card shadow-sm mb-3" th:action="@{/admin/injuries}" th:object="${cond}" method="get">
+            <div class="card-body">
+                <div class="row g-2 align-items-end">
+                    <div class="col-4 col-md-2">
+                        <label for="status" class="form-label small mb-1">부상 상태</label>
+                        <select class="form-select form-select-sm" th:field="*{status}">
+                            <option value="">전체</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${@codeLabels.injuryStatus(s)}">회복</option>
+                        </select>
+                    </div>
+                    <div class="col-4 col-md-2">
+                        <label for="accidentType" class="form-label small mb-1">사고 유형</label>
+                        <select class="form-select form-select-sm" th:field="*{accidentType}">
+                            <option value="">전체</option>
+                            <option th:each="t : ${accidentTypes}" th:value="${t}" th:text="${@codeLabels.accidentType(t)}">경기 중</option>
+                        </select>
+                    </div>
+                    <div class="col-4 col-md-2">
+                        <label for="sportId" class="form-label small mb-1">종목</label>
+                        <select class="form-select form-select-sm" th:field="*{sportId}">
+                            <option value="">전체</option>
+                            <option th:each="s : ${sports}" th:value="${s.sportId}" th:text="${s.sportName}">축구</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label for="keyword" class="form-label small mb-1">통합 검색 (선수명 / 부상명 / 부위 / 진단 코드)</label>
+                        <input type="search" class="form-control form-control-sm" th:field="*{keyword}"
+                               placeholder="예: 홍길동, 인대 손상, 발목">
+                    </div>
+                    <div class="col-12 col-md-auto d-flex gap-2">
+                        <button type="submit" class="btn btn-sm btn-primary text-nowrap flex-fill">
+                            <i class="fa-solid fa-magnifying-glass"></i> 검색
+                        </button>
+                        <a class="btn btn-sm btn-outline-secondary text-nowrap" th:href="@{/admin/injuries}"
+                           title="조건 초기화"><i class="fa-solid fa-rotate-left"></i></a>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- 부상 목록 -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white small text-body-secondary">
+                검색 결과 <strong class="text-body" th:text="${#numbers.formatInteger(nav.totalElements, 1, 'COMMA')}">0</strong>건
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>부상 / 부상일</th>
+                        <th>선수명</th>
+                        <th class="text-center">사고 유형</th>
+                        <th class="text-center">심각도</th>
+                        <th style="min-width: 160px">재활 진행률</th>
+                        <th class="text-center">복귀일</th>
+                        <th class="text-center">상태</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="h : ${injuries.content}" th:with="i=${h.injury}, a=${h.injury.athlete}, last=${h.latest}">
+                        <td>
+                            <a class="fw-semibold text-nowrap text-decoration-none d-block" th:text="${i.injuryType} + ' · ' + ${i.body_part}"
+                               th:href="@{/admin/injuries/{id}(id=${i.injuryId}, keyword=${cond.keyword}, status=${cond.status}, accidentType=${cond.accidentType}, sportId=${cond.sportId}, page=${nav.currentPage})}">인대 손상 · 발목</a>
+                            <small class="text-body-secondary" th:text="${#temporals.format(i.injuryDate, 'yyyy-MM-dd')}">2026-01-01</small>
+                        </td>
+                        <td>
+                            <a class="text-decoration-none" th:text="${a.user.name}"
+                               th:href="@{/admin/atheletes/{id}(id=${a.athleteId})}" title="선수 상세 보기">홍길동</a>
+                            <div class="small text-body-secondary" th:text="${a.sport?.sportName} ?: ''">축구</div>
+                        </td>
+                        <td class="text-center text-nowrap" th:text="${@codeLabels.accidentType(i.accidentType)}">경기 중</td>
+                        <td class="text-center text-nowrap" th:text="${@codeLabels.severity(i.severity)}">중등도</td>
+                        <td>
+                            <th:block th:if="${last != null}">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress progress-sm flex-grow-1" role="progressbar" aria-label="회복 진행률"
+                                         th:attr="aria-valuenow=${last.recoveryProgress}" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar" th:style="'width: ' + ${last.recoveryProgress} + '%'"></div>
+                                    </div>
+                                    <span class="small text-nowrap" th:text="${last.recoveryProgress} + '%'">100%</span>
+                                </div>
+                                <div class="small text-body-secondary" th:text="'재활 ' + ${h.rehabilitations.size()} + '회'">재활 5회</div>
+                            </th:block>
+                            <span class="small text-body-secondary" th:if="${last == null}">재활 기록 없음</span>
+                        </td>
+                        <td class="text-center text-nowrap">
+                            <span th:if="${last?.actualReturnDate != null}" th:text="${#temporals.format(last.actualReturnDate, 'yyyy-MM-dd')}">2026-01-01</span>
+                            <span th:if="${last?.actualReturnDate == null}" class="text-body-secondary"
+                                  th:text="'예정 ' + ${#temporals.format(h.expectedReturnDate, 'yyyy-MM-dd')}">예정 2026-01-01</span>
+                            <div class="small text-danger" th:if="${h.returnDelayDays > 0}" th:text="${h.returnDelayDays} + '일 지연'">3일 지연</div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge" th:classappend="${@codeLabels.injuryStatusBadge(i.injuryStatus)}"
+                                  th:text="${@codeLabels.injuryStatus(i.injuryStatus)}">회복</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${injuries.empty}">
+                        <td colspan="7" class="text-center text-body-secondary py-5">검색 조건에 맞는 부상 기록이 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <nav th:replace="~{fragments/pagination :: pagination(${nav})}"></nav>
+    </main>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
