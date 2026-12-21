@@ -48,6 +48,17 @@ public class ClaimDetailView {
         return rehabilitations.isEmpty() ? null : rehabilitations.get(0);
     }
 
+    /** 심사 결과를 입력할 수 있는지 (지급이 끝난 청구는 변경 불가) */
+    public boolean isReviewable() {
+        return claim.getClaimStatus() != ClaimStatus.PAID && payments.isEmpty();
+    }
+
+    /** 지급 처리할 수 있는지 (승인되었고 아직 지급 내역이 없는 청구) */
+    public boolean isPayable() {
+        return claim.getClaimStatus() == ClaimStatus.APPROVED && payments.isEmpty()
+                && claim.getApprovedAmount() != null && claim.getApprovedAmount().signum() > 0;
+    }
+
     /** 필수 서류 체크리스트 (종류별 가장 최근 제출본 기준) */
     public List<RequiredDocument> getChecklist() {
         return Arrays.stream(DocumentType.values())

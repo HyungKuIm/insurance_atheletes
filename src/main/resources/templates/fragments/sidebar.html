@@ -41,7 +41,7 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${menu == 'injuries'} ? 'active'" href="#">
+                <a class="nav-link" th:classappend="${menu == 'injuries'} ? 'active'" th:href="@{/admin/injuries}">
                     <i class="fa-solid fa-kit-medical fa-fw me-2"></i> 부상/재활
                 </a>
             </li>

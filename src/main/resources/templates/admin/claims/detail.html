@@ -28,6 +28,9 @@
                 <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/policies/{id}(id=${p.policyId})}">
                     <i class="fa-solid fa-file-contract"></i> 계약 상세
                 </a>
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/injuries/{id}(id=${i.injuryId})}">
+                    <i class="fa-solid fa-kit-medical"></i> 부상 상세
+                </a>
             </div>
         </div>
 
@@ -218,7 +221,7 @@
         </div>
 
         <!-- 제출 서류 -->
-        <div class="card shadow-sm">
+        <div class="card shadow-sm mb-3">
             <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <span class="fw-semibold"><i class="fa-solid fa-folder-open me-1 text-primary"></i> 제출 서류
                     <small class="text-body-secondary fw-normal" th:text="'(' + ${d.documents.size()} + '건)'"></small></span>
@@ -310,6 +313,94 @@
                 </div>
             </div>
         </div>
+
+        <!-- 심사 결과 입력 -->
+        <div class="card shadow-sm" id="claimReview">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span class="fw-semibold"><i class="fa-solid fa-gavel me-1 text-primary"></i> 심사 결과</span>
+                <span class="small text-body-secondary">현재 상태
+                    <span class="badge ms-1" th:if="${c.claimStatus != null}"
+                          th:classappend="${c.claimStatus.badge}" th:text="${c.claimStatus.label}">심사중</span></span>
+            </div>
+            <div class="card-body">
+                <!-- 지급이 끝난 청구: 변경 불가 -->
+                <div class="small text-body-secondary" th:unless="${d.reviewable}">
+                    <i class="fa-solid fa-lock me-1"></i> 이미 보험금이 지급된 청구는 심사 결과를 변경할 수 없습니다.
+                </div>
+
+                <form th:if="${d.reviewable}" th:object="${reviewForm}" method="post" id="claimReviewForm" novalidate
+                      th:action="@{/admin/claims/{cid}/review(cid=${c.claimId}, keyword=${cond.keyword}, status=${cond.status}, sportId=${cond.sportId}, page=${cond.page})}"
+                      th:attr="data-invalid=${#fields.hasAnyErrors()}">
+                    <div class="alert alert-warning py-2 small" th:if="${d.verifiedRequiredCount < d.checklist.size()}">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                        <span th:text="'필수 서류 ' + ${d.checklist.size()} + '건 중 ' + ${d.verifiedRequiredCount} + '건만 확인 완료되었습니다. 승인 전에 제출 서류를 확인해 주세요.'">필수 서류 미확인</span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-lg-4">
+                            <span class="form-label d-block" id="reviewResultLabel">심사 결과 <span class="text-danger">*</span></span>
+                            <div class="btn-group" role="group" aria-labelledby="reviewResultLabel">
+                                <th:block th:each="s : ${reviewResults}">
+                                    <input type="radio" class="btn-check" th:id="'cr-' + ${s}" th:field="*{reviewResult}" th:value="${s}">
+                                    <label class="btn btn-outline-primary" th:for="'cr-' + ${s}" th:text="${s.label}">승인</label>
+                                </th:block>
+                            </div>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('reviewResult')}" th:errors="*{reviewResult}"></div>
+                        </div>
+
+                        <div class="col-12 col-lg-8" data-review-for="APPROVED">
+                            <label for="approvedAmount" class="form-label">승인금액 (원) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" th:field="*{approvedAmount}" th:errorclass="is-invalid" min="1" step="1">
+                            <div class="invalid-feedback" th:errors="*{approvedAmount}"></div>
+                            <div class="form-text"
+                                 th:text="'청구금액 ' + (${c.claimAmount} != null ? ${#numbers.formatDecimal(c.claimAmount, 1, 'COMMA', 0, 'POINT')} + '원' : '-')
+                                          + ' · 보장 한도 ' + (${cov?.coverageLimit} != null ? ${#numbers.formatDecimal(cov?.coverageLimit, 1, 'COMMA', 0, 'POINT')} + '원' : '-')
+                                          + ' · 자기부담금 ' + (${cov?.deductible} != null ? ${#numbers.formatDecimal(cov?.deductible, 1, 'COMMA', 0, 'POINT')} + '원 (자동 차감되지 않음)' : '-')">청구금액</div>
+                        </div>
+
+                        <div class="col-12 col-lg-8" data-review-for="REJECTED">
+                            <label for="rejectionReason" class="form-label">반려/보완 사유 <span class="text-danger">*</span></label>
+                            <textarea class="form-control" rows="2" maxlength="255" th:field="*{rejectionReason}" th:errorclass="is-invalid"
+                                      placeholder="예: 보장조건 불충족"></textarea>
+                            <div class="invalid-feedback" th:errors="*{rejectionReason}"></div>
+                        </div>
+
+                        <div class="col-12 col-lg-8 small text-body-secondary align-self-end" data-review-for="REVIEWING">
+                            심사중으로 저장하면 이전에 입력한 승인금액과 반려/보완 사유는 지워집니다.
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-3">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> 심사 결과 저장</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 지급 처리 (승인된 청구만) -->
+        <div class="card shadow-sm mt-3" id="claimPayment" th:if="${d.payable}">
+            <div class="card-header bg-white fw-semibold">
+                <i class="fa-solid fa-money-bill-transfer me-1 text-primary"></i> 지급 처리
+            </div>
+            <div class="card-body">
+                <form class="row g-3 align-items-end" method="post" th:object="${paymentForm}"
+                      th:action="@{/admin/claims/{cid}/pay(cid=${c.claimId}, keyword=${cond.keyword}, status=${cond.status}, sportId=${cond.sportId}, page=${cond.page})}"
+                      onsubmit="return confirm('승인금액 전액을 지급 처리하시겠습니까?\n지급완료 후에는 심사 결과를 변경하거나 지급을 취소할 수 없습니다.');">
+                    <div class="col-12 col-md-4">
+                        <div class="form-label">지급액 (승인금액 전액)</div>
+                        <div class="fs-5 fw-bold" th:text="${#numbers.formatDecimal(c.approvedAmount, 1, 'COMMA', 0, 'POINT')} + '원'">5,000,000원</div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label for="paymentDate" class="form-label">지급일 <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" th:field="*{paymentDate}" required
+                               th:min="${#temporals.format(c.claimDate, 'yyyy-MM-dd')}" th:max="*{paymentDate}">
+                    </div>
+                    <div class="col-12 col-md-4 text-md-end">
+                        <button type="submit" class="btn btn-success"><i class="fa-solid fa-check"></i> 지급완료 처리</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </main>
 
     <!-- 서류 확인 모달 (행의 '확인' 버튼이 action·값을 채움) -->
@@ -358,6 +449,25 @@
             if (radio) radio.checked = true;
         });
     });
+
+    // 심사 결과 → 해당 결과에 필요한 입력란만 표시 (숨긴 입력란은 전송하지 않음)
+    const claimReviewForm = document.getElementById('claimReviewForm');
+    if (claimReviewForm) {
+        const syncReviewFields = function () {
+            const checked = claimReviewForm.querySelector('input[name="reviewResult"]:checked');
+            claimReviewForm.querySelectorAll('[data-review-for]').forEach(function (box) {
+                const active = !!checked && box.dataset.reviewFor === checked.value;
+                box.classList.toggle('d-none', !active);
+                box.querySelectorAll('input, textarea').forEach(function (el) { el.disabled = !active; });
+            });
+        };
+        claimReviewForm.addEventListener('change', syncReviewFields);
+        syncReviewFields();
+        // 입력 오류로 다시 표시된 경우 하단의 심사 영역으로 이동
+        if (claimReviewForm.dataset.invalid === 'true') {
+            document.getElementById('claimReview').scrollIntoView();
+        }
+    }
 </script>
 </body>
 </html>

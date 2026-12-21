@@ -26,6 +26,16 @@ public class ClaimPayment {
     @JoinColumn(name = "claim_id")
     private Claims claims;
 
+    /** 지급 완료 내역 1건 생성 */
+    public static ClaimPayment paid(Claims claim, BigDecimal amount, LocalDateTime paymentDate) {
+        ClaimPayment payment = new ClaimPayment();
+        payment.claims = claim;
+        payment.paymentAmount = amount;
+        payment.paymentDate = paymentDate;
+        payment.paymentStatus = ClaimPaymentStatus.PAID;
+        return payment;
+    }
+
     public void update(Long claimPaymentId, Long claimId, BigDecimal paymentAmount,
                        LocalDateTime paymentDate, ClaimPaymentStatus paymentStatus,
                        Claims claims) {

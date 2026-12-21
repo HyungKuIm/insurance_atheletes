@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -73,6 +75,26 @@ public class AthleteDetailView {
         /** 가장 최근 재활 기록 (없으면 null) */
         public RehabilitationRecords getLatest() {
             return rehabilitations.isEmpty() ? null : rehabilitations.get(0);
+        }
+
+        /** 복귀 예정일: 최근 재활 기록 기준, 재활 기록이 없으면 부상일 + 예상 회복일수 */
+        public LocalDate getExpectedReturnDate() {
+            RehabilitationRecords latest = getLatest();
+            return latest != null ? latest.getExpectedReturnDate()
+                    : injury.getInjuryDate().toLocalDate().plusDays(injury.getExpectedRecoveryDays());
+        }
+
+        /** 복귀 예정일 대비 지연 일수 (미복귀면 오늘 기준, 회복된 부상은 복귀일이 있을 때만 계산). 지연이 없으면 0 */
+        public long getReturnDelayDays() {
+            RehabilitationRecords latest = getLatest();
+            LocalDate returned = latest == null ? null : latest.getActualReturnDate();
+            if (returned == null) {
+                if (injury.getInjuryStatus() == InjuryStatus.RECOVERED) {
+                    return 0;
+                }
+                returned = LocalDate.now();
+            }
+            return Math.max(0, ChronoUnit.DAYS.between(getExpectedReturnDate(), returned));
         }
 
         /** 재활 치료비 합계 */

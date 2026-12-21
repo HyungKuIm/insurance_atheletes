@@ -43,6 +43,11 @@ public class Injuries {
     @OneToMany(mappedBy = "injuries")
     private List<RehabilitationRecords> rehabilitation = new ArrayList<>();
 
+    /** 부상 상태 변경 */
+    public void changeStatus(InjuryStatus newStatus) {
+        this.injuryStatus = newStatus;
+    }
+
     public void update(Long injuryId, int expectedRecoveryDays, LocalDateTime injuryDate,
                     String injuryType, String body_part, String diagnosisCode,
                     String description, Severity severity, InjuryStatus injuryStatus,

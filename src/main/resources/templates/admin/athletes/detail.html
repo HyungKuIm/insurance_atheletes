@@ -254,7 +254,8 @@
                         <tr>
                             <td class="text-center text-nowrap" th:text="${#temporals.format(i.injuryDate, 'yyyy-MM-dd')}">2024-06-27</td>
                             <td>
-                                <span class="fw-semibold" th:text="${i.injuryType}">인대 손상</span>
+                                <a class="fw-semibold text-decoration-none" title="부상/재활 상세 보기"
+                                   th:href="@{/admin/injuries/{id}(id=${i.injuryId})}" th:text="${i.injuryType}">인대 손상</a>
                                 <small class="text-body-secondary" th:text="'· ' + ${i.body_part}">· 발목</small>
                                 <div class="small text-body-secondary" th:if="${i.diagnosisCode}" th:text="${i.diagnosisCode}"></div>
                             </td>

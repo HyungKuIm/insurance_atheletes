@@ -29,6 +29,9 @@ public class CodeLabels {
     private static final Map<String, String> INJURY_STATUS = Map.of(
             "INJURED", "부상 중", "IN_TREATMENT", "치료 중", "RECOVERED", "회복");
 
+    private static final Map<String, String> INJURY_STATUS_BADGE = Map.of(
+            "INJURED", "text-bg-danger", "IN_TREATMENT", "text-bg-warning", "RECOVERED", "text-bg-success");
+
     private static final Map<String, String> REHAB_STATUS = Map.of(
             "IN_PROGRESS", "진행 중", "COMPLETED", "완료");
 
@@ -85,6 +88,10 @@ public class CodeLabels {
 
     public String injuryStatus(Object code) {
         return label(INJURY_STATUS, code);
+    }
+
+    public String injuryStatusBadge(Object code) {
+        return code == null ? "text-bg-light" : INJURY_STATUS_BADGE.getOrDefault(code.toString(), "text-bg-light border");
     }
 
     public String rehabStatus(Object code) {

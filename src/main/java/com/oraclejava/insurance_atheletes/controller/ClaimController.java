@@ -1,14 +1,19 @@
 package com.oraclejava.insurance_atheletes.controller;
 
+import com.oraclejava.insurance_atheletes.dto.ClaimDetailView;
+import com.oraclejava.insurance_atheletes.dto.ClaimPaymentForm;
+import com.oraclejava.insurance_atheletes.dto.ClaimReviewForm;
 import com.oraclejava.insurance_atheletes.dto.ClaimSearchCondition;
 import com.oraclejava.insurance_atheletes.dto.PageNav;
 import com.oraclejava.insurance_atheletes.entity.ClaimStatus;
 import com.oraclejava.insurance_atheletes.entity.Claims;
 import com.oraclejava.insurance_atheletes.entity.DocumentReviewStatus;
 import com.oraclejava.insurance_atheletes.entity.DocumentType;
+import com.oraclejava.insurance_atheletes.exception.FieldValidationException;
 import com.oraclejava.insurance_atheletes.service.ClaimDocumentService;
 import com.oraclejava.insurance_atheletes.service.ClaimService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
@@ -65,11 +70,69 @@ public class ClaimController {
                          @ModelAttribute("cond") ClaimSearchCondition cond,
                          BindingResult bindingResult,
                          Model model) {
-        model.addAttribute("d", claimService.getClaimDetail(claimId));
+        ClaimDetailView detail = claimService.getClaimDetail(claimId);
+        model.addAttribute("reviewForm", ClaimReviewForm.from(detail.getClaim()));
+        addDetailAttributes(model, detail);
+        return "admin/claims/detail";
+    }
+
+    // ===================== 심사 결과 =====================
+
+    /** 심사 결과 저장. 입력 오류면 입력값을 유지한 채 상세 화면을 다시 표시한다. */
+    @PostMapping("/{claimId}/review")
+    public String review(@PathVariable Long claimId,
+                         @Valid @ModelAttribute("reviewForm") ClaimReviewForm form,
+                         BindingResult bindingResult,
+                         @ModelAttribute("cond") ClaimSearchCondition cond,
+                         BindingResult condBindingResult,
+                         Model model,
+                         RedirectAttributes ra) {
+        if (!bindingResult.hasErrors()) {
+            try {
+                claimService.reviewClaim(claimId, form);
+                ra.addFlashAttribute("message",
+                        "심사 결과를 '" + form.getReviewResult().getLabel() + "'(으)로 저장했습니다.");
+                return redirectToDetail(claimId, cond, ra);
+            } catch (FieldValidationException e) {
+                bindingResult.rejectValue(e.getField(), "invalid", e.getMessage());
+            } catch (IllegalStateException e) {
+                ra.addFlashAttribute("errorMessage", "심사 결과 저장 실패: " + e.getMessage());
+                return redirectToDetail(claimId, cond, ra);
+            }
+        }
+        addDetailAttributes(model, claimService.getClaimDetail(claimId));
+        return "admin/claims/detail";
+    }
+
+    /** 승인된 청구의 보험금 지급 처리 → 상세 화면 */
+    @PostMapping("/{claimId}/pay")
+    public String pay(@PathVariable Long claimId,
+                      @Valid @ModelAttribute("paymentForm") ClaimPaymentForm form,
+                      BindingResult bindingResult,
+                      @ModelAttribute("cond") ClaimSearchCondition cond,
+                      BindingResult condBindingResult,
+                      RedirectAttributes ra) {
+        if (bindingResult.hasErrors()) {
+            ra.addFlashAttribute("errorMessage",
+                    "지급 처리 실패: " + bindingResult.getAllErrors().get(0).getDefaultMessage());
+        } else {
+            try {
+                claimService.payClaim(claimId, form);
+                ra.addFlashAttribute("message", "보험금 지급 처리가 완료되었습니다.");
+            } catch (IllegalStateException e) {
+                ra.addFlashAttribute("errorMessage", "지급 처리 실패: " + e.getMessage());
+            }
+        }
+        return redirectToDetail(claimId, cond, ra);
+    }
+
+    private static void addDetailAttributes(Model model, ClaimDetailView detail) {
+        model.addAttribute("d", detail);
+        model.addAttribute("paymentForm", new ClaimPaymentForm());
+        model.addAttribute("reviewResults", ClaimReviewForm.REVIEW_RESULTS);
         model.addAttribute("documentTypes", DocumentType.values());
         model.addAttribute("reviewStatuses", DocumentReviewStatus.values());
         model.addAttribute("allowedExtensions", ClaimDocumentService.ALLOWED_EXTENSIONS);
-        return "admin/claims/detail";
     }
 
     // ===================== 제출 서류 =====================

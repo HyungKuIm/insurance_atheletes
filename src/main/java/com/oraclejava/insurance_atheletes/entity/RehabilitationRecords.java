@@ -41,6 +41,28 @@ public class RehabilitationRecords {
     @JoinColumn(name = "hospital_id")
     private Hospitals hospital;
 
+    /** 부상에 속한 새 재활 기록 (내용은 edit 으로 채움) */
+    public static RehabilitationRecords forInjury(Injuries injury) {
+        RehabilitationRecords record = new RehabilitationRecords();
+        record.injuries = injury;
+        return record;
+    }
+
+    /** 재활 기록 내용 수정 (대상 부상은 변경 불가) */
+    public void edit(LocalDate treatmentDate, Hospitals hospital, String treatmentType, BigDecimal treatmentCost,
+                     int recoveryProgress, LocalDate expectedReturnDate, LocalDate actualReturnDate,
+                     RehabilitationStatus rehabilitationStatus, String notes) {
+        this.treatmentDate = treatmentDate;
+        this.hospital = hospital;
+        this.treatmentType = treatmentType;
+        this.treatmentCost = treatmentCost;
+        this.recoveryProgress = recoveryProgress;
+        this.expectedReturnDate = expectedReturnDate;
+        this.actualReturnDate = actualReturnDate;
+        this.rehabilitationStatus = rehabilitationStatus;
+        this.notes = notes;
+    }
+
     public void update(Long rehabilitationId, LocalDate treatmentDate, BigDecimal treatmentCost,
                                  int recoveryProgress, String treatmentType,
                                  String notes, LocalDate expectedReturnDate,

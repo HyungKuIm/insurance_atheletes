@@ -2,9 +2,11 @@ package com.oraclejava.insurance_atheletes.repository;
 
 import com.oraclejava.insurance_atheletes.entity.ClaimStatus;
 import com.oraclejava.insurance_atheletes.entity.Claims;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -73,6 +75,21 @@ public interface ClaimsRepository extends JpaRepository<Claims, Long> {
              where c.claimId = :claimId
             """)
     java.util.Optional<Claims> findByIdWithDetails(@Param("claimId") Long claimId);
+
+    /** 청구 행을 잠그고 조회 (심사·지급 처리의 동시 요청 방지). 트랜잭션의 첫 조회로 사용할 것 */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Claims c where c.claimId = :claimId")
+    java.util.Optional<Claims> findByIdForUpdate(@Param("claimId") Long claimId);
+
+    /** 부상으로 접수된 청구 (계약·보장 항목 fetch join, 최근 접수부터) */
+    @Query("""
+            select c from Claims c
+              join fetch c.policies
+              left join fetch c.items
+             where c.injuries.injuryId = :injuryId
+             order by c.claimDate desc, c.claimId desc
+            """)
+    List<Claims> findByInjuryId(@Param("injuryId") Long injuryId);
 
     /** 상태별 청구 건수 [status, count] (상단 요약용) */
     @Query("select c.claimStatus, count(c) from Claims c group by c.claimStatus")
