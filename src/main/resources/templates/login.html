@@ -1,10 +1,62 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>로그인 | 프로운동선수 부상 보험</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
 </head>
-<body>
-    로그인!
+<body class="bg-light">
+<main class="container d-flex align-items-center justify-content-center min-vh-100">
+    <div class="card shadow-sm" style="width: 100%; max-width: 400px;">
+        <div class="card-body p-4">
+            <h1 class="h4 text-center mb-4">
+                <i class="fa-solid fa-shield-heart me-1"></i> 로그인
+            </h1>
+
+            <th:block th:replace="~{fragments/alerts :: flash}"></th:block>
+
+            <form th:action="@{/login}" th:object="${form}" method="post" novalidate>
+                <input type="hidden" name="redirectURL" th:if="${redirectURL}" th:value="${redirectURL}">
+
+                <div class="alert alert-danger py-2 small" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i>
+                    <span th:each="err : ${#fields.globalErrors()}" th:text="${err}">로그인 실패</span>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">이메일</label>
+                    <input type="email" class="form-control" th:field="*{email}"
+                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                           autocomplete="username" autofocus>
+                    <div class="invalid-feedback" th:errors="*{email}">이메일 오류</div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label">비밀번호</label>
+                    <input type="password" class="form-control" th:field="*{password}"
+                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                           autocomplete="current-password">
+                    <div class="invalid-feedback" th:errors="*{password}">비밀번호 오류</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fa-solid fa-right-to-bracket me-1"></i> 로그인
+                </button>
+            </form>
+
+            <div class="text-center mt-3">
+                <a th:href="@{/}" class="small text-decoration-none">홈으로</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<!-- 일반 사용자가 관리자 화면에 접근했을 때 (LoginCheckInterceptor가 flash로 전달) -->
+<script th:if="${alertMessage}" th:inline="javascript">
+    alert(/*[[${alertMessage}]]*/ '관리자만 접근할 수 있습니다.');
+</script>
 </body>
 </html>

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** 청구 심사 결과 입력과 지급 처리. 실제 MySQL 데이터를 사용하며 변경은 모두 롤백된다. */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(AdminSessionTestConfig.class)
 @Transactional
 class ClaimReviewTests {
 

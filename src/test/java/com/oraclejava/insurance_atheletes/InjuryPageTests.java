@@ -7,6 +7,7 @@ import com.oraclejava.insurance_atheletes.service.InjuryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -18,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** 부상/재활 목록·상세 (실제 MySQL 데이터 조회 전용) */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(AdminSessionTestConfig.class)
 class InjuryPageTests {
 
     @Autowired MockMvc mvc;

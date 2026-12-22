@@ -71,4 +71,9 @@ public class User {
         this.role = role;
         this.status = status;
     }
+
+    /** 로그인 성공 시 최근 로그인 시각 기록 */
+    public void recordLogin() {
+        this.lastLoginAt = LocalDateTime.now();
+    }
 }

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -27,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** 재활 기록 등록·수정과 부상 상태 변경. 실제 MySQL 데이터를 사용하며 변경은 모두 롤백된다. */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(AdminSessionTestConfig.class)
 @Transactional
 class RehabilitationTests {
 

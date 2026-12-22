@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>프로운동선수 부상 보험</title>
 </head>
 <body>
-    안녕하세요
+    <p>안녕하세요<span th:if="${session.loginUser != null}" th:text="', ' + ${session.loginUser.name} + '님'"></span></p>
+
+    <th:block th:if="${session.loginUser == null}">
+        <a th:href="@{/login}">로그인</a>
+    </th:block>
+    <th:block th:if="${session.loginUser != null}">
+        <a th:if="${session.loginUser.admin}" th:href="@{/admin}">관리자 화면</a>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit">로그아웃</button>
+        </form>
+    </th:block>
 </body>
 </html>
