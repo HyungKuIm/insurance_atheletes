@@ -8,6 +8,6 @@ public class HomeController {
 
     @GetMapping({"/"})
     public String home() {
-        return "home";
+        return "redirect:http://localhost:5173/app/";
     }
 }
