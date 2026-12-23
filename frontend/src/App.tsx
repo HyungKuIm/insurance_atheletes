@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import "./App.css";
+
 export default function App() {
 
   const [user, setUser] = useState(null);
@@ -84,8 +86,10 @@ export default function App() {
           <hr/>
 
           <nav>
-              <a href="/">홈</a> |
-              <a href="/products">보험상품</a> |
+              <a href="/">홈</a>
+              {" | "}
+              <a href="/products">보험상품</a>
+              {" | "}
               <a href="/consultation">고객상담</a>
 
               {user && (
@@ -96,21 +100,37 @@ export default function App() {
               )}
           </nav>
 
-          <main>
-              <h2>프로운동선수 부상 보험</h2>
+          <main className="videoWrap">
+              <video className="backgroundVideo"
+                    src="/app/assets/home_1.mp4"
+                     autoPlay
+                     muted
+                     loop
+                     playsInline
+              />
 
-              <p>
-                  선수들의 안전한 경기 활동과
-                  성공적인 재활 및 복귀를 지원합니다.
+              <div className="videoOverlay"></div>
+              <div className="videoContent">
+                  <h1>프로운동선수 부상 보험</h1>
 
-              </p>
+                  <p>
+                      선수들의 안전한 경기 활동과
+                      성공적인 재활 및 복귀를 지원합니다.
 
-              {user && (
-                  <div>
-                      <p>사용자: {user.username}</p>
-                      <p>권한: {user.role}</p>
-                  </div>
-              )}
+                  </p>
+
+                  {user && (
+                      <div>
+                          <p>사용자: {user.username}</p>
+                          <p>권한: {user.role}</p>
+                      </div>
+                  )}
+              </div>
+
+
+
+
+
           </main>
       </div>
   );
