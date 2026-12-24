@@ -25,19 +25,20 @@ public class ProductServiceImpl implements ProductService{
                 .map(p -> new ProductResponse(
                         p.getProductId(),
                         p.getProductName(),
+                        p.getProductType(),
                         p.getBasePremium(),
                         p.isActive(),
                         p.getCompanies() != null
                             ? p.getCompanies().getCompanyName()
-                                : null,
-                        p.getItems()
-                                .stream()
-                                .map(item -> new CoverageItemResponse(
-                                        item.getCoverageId(),
-                                        item.getCoverageName(),
-                                        item.getCoverageLimit()
-                                ))
-                                .toList()
+                                : null, null
+//                        p.getItems()
+//                                .stream()
+//                                .map(item -> new CoverageItemResponse(
+//                                        item.getCoverageId(),
+//                                        item.getCoverageName(),
+//                                        item.getCoverageLimit()
+//                                ))
+//                                .toList()
                         ))
                 .toList();
 

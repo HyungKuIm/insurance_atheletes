@@ -6,6 +6,7 @@ import java.util.List;
 public record ProductResponse(
         Long productId,
         String productName,
+        String productType,
         BigDecimal basePremium,
         boolean active,
         String companyName,

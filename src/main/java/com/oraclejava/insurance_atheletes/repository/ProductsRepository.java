@@ -17,7 +17,6 @@ public interface ProductsRepository extends JpaRepository<Products, Long> {
         select p
         from Products p 
         left join fetch p.companies    
-        left join fetch p.items
         where p.active = true   
         order by p.productType, p.productName
     """)

@@ -1,0 +1,240 @@
+
+.products-page {
+    background-color: #f7f9fc;
+    min-height: 100vh;
+    color: #1e293b;
+}
+
+/* 상단 배너 */
+.products-banner {
+    background: linear-gradient(120deg, #10243e, #24578b);
+    color: white;
+    padding: 80px 24px;
+    text-align: center;
+}
+
+.products-banner span {
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: #b5d5f5;
+}
+
+.products-banner h1 {
+    font-size: clamp(26px, 4vw, 38px);
+    margin: 20px 0;
+}
+
+.products-banner p {
+    font-size: 17px;
+    color: #dbeafe;
+}
+
+/* 상품 목록 영역 */
+.products-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 50px 24px 80px;
+}
+
+.products-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.products-heading h2 {
+    font-size: 26px;
+}
+
+.products-heading span {
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* 검색 */
+.product-search {
+    margin-bottom: 20px;
+}
+
+.product-search input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 16px 20px;
+    border: 1px solid #dce3ec;
+    border-radius: 8px;
+    font-size: 15px;
+    background-color: white;
+}
+
+.product-search input:focus {
+    outline: 2px solid #93b4d9;
+}
+
+/* 상품 유형 필터 */
+.product-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 35px;
+}
+
+.filter-btn {
+    padding: 10px 24px;
+    border: 1px solid #dce3ec;
+    border-radius: 30px;
+    background-color: white;
+    color: #475569;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.filter-btn.active {
+    background-color: #173d68;
+    border-color: #173d68;
+    color: white;
+}
+
+/* 상품 카드 */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    padding: 28px;
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.product-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.product-type {
+    background-color: #eaf2ff;
+    color: #24578b;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.product-status {
+    color: #15803d;
+    background-color: #dcfce7;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.company-name {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0 0 8px;
+}
+
+.product-name {
+    font-size: 21px;
+    margin: 0 0 24px;
+}
+
+.product-info {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 18px 0;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+.product-info span {
+    color: #64748b;
+}
+
+.product-premium {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px 0;
+}
+
+.product-premium span {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.product-premium strong {
+    font-size: 30px;
+    color: #173d68;
+}
+
+.product-premium small {
+    font-size: 16px;
+    margin-left: 4px;
+}
+
+/* 상세보기 */
+.product-detail-btn {
+    display: block;
+    text-align: center;
+    padding: 14px;
+    margin-top: auto;
+    border-radius: 8px;
+    background-color: #173d68;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.product-detail-btn:hover {
+    background-color: #24578b;
+}
+
+.product-message {
+    padding: 40px;
+    text-align: center;
+    color: #64748b;
+}
+
+.product-message.error {
+    color: #dc2626;
+}
+
+/* 태블릿 */
+@media (max-width: 992px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* 모바일 */
+@media (max-width: 576px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .products-banner {
+        padding: 50px 20px;
+    }
+
+    .products-heading h2 {
+        font-size: 21px;
+    }
+}
