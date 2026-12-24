@@ -1,7 +1,8 @@
 package com.oraclejava.insurance_atheletes.controller;
 
+import com.oraclejava.insurance_atheletes.dto.ProductResponse;
 import com.oraclejava.insurance_atheletes.entity.Products;
-import com.oraclejava.insurance_atheletes.service.PolicyService;
+import com.oraclejava.insurance_atheletes.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,10 +16,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProductApiController {
 
-    private final PolicyService policyService;
+    private final ProductService productService;
 
     @GetMapping
-    public ResponseEntity<List<Products>> getProducts() {
-        return ResponseEntity.ok(policyService.getProducts());
+    public List<ProductResponse> getProducts() {
+        return productService.findAllProducts();
     }
 }
