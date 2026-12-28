@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface ProductService {
     List<ProductResponse> findAllProducts();
+
+    ProductResponse findProductById(Long id);
 }
