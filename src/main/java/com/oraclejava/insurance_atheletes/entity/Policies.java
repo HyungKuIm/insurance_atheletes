@@ -87,6 +87,30 @@ public class Policies {
 
     // ===== 관리자 화면 (계약 상세) 에서 쓰는 도메인 메서드 =====
 
+    /** 신규 계약 생성 */
+    public static Policies subscribeOf(
+            Athlete athelete,
+            String policyNumber,
+            Products product,
+            LocalDate startDate,
+            LocalDate endDate,
+            BigDecimal monthlyPremium
+    ) {
+        Policies policy = new Policies();
+
+        policy.athlete = athelete;
+        policy.policyNumber = policyNumber;
+        policy.product = product;
+        policy.startDate = startDate;
+        policy.endDate = endDate;
+        policy.monthlyPremium = monthlyPremium;
+        policy.policyStatus = PolicyStatus.ACTIVE; // 가입심사는 회원가입시 진행함으로
+
+        policy.policies = null;  // 신규 계약이므로 이전 계약 없음
+        policy.createdAt = LocalDateTime.now();
+        return policy;
+    }
+
     /** 갱신 계약 생성: 같은 선수·상품, 이전 계약 연결, 상태 ACTIVE */
     public static Policies renewOf(Policies previous, String policyNumber, Products product,
                                    LocalDate startDate, LocalDate endDate, BigDecimal monthlyPremium) {

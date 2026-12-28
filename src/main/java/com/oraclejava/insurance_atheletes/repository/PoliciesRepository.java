@@ -96,4 +96,25 @@ public interface PoliciesRepository extends JpaRepository<Policies, Long> {
                and p.endDate between :from and :to
             """)
     long countExpiring(@Param("from") LocalDate from, @Param("to") LocalDate to);
+
+
+    @Query("""
+        select case when count(p) > 0 
+                    then true else false end
+        from Policies p
+        where p.athlete.athleteId = :athleteId
+          and p.product.productId = :productId
+          and p.policyStatus in (
+              com.oraclejava.insurance_atheletes.entity.PolicyStatus.ACTIVE,
+              com.oraclejava.insurance_atheletes.entity.PolicyStatus.OVERDUE    
+              )                    
+          and p.startDate <= :endDate
+          and p.endDate >= :startDate            
+    """)
+    boolean existsOverlappingPolicy(
+            @Param("athleteId") Long athleteId,
+            @Param("productId") Long productId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
 }

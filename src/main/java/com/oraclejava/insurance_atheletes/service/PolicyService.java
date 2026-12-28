@@ -32,12 +32,24 @@ public interface PolicyService {
     /** 상품 선택 목록 (보험사 포함) */
     List<Products> getProducts();
 
+
+
+
     /**
      * 계약 정보 수정 (상품·월 보험료·기간, 그리고 허용된 범위의 상태). 상태가 바뀌면 이력 기록.
      *
      * @throws com.oraclejava.insurance_atheletes.exception.FieldValidationException 입력값 오류
      */
     void updatePolicy(Long policyId, PolicyUpdateForm form);
+
+    /**
+     * 신규 보험 가입
+     * @return 새 계약 ID
+     * @throws IllegalStateException 갱신할 수 없는 상태이거나 입력값 오류
+     */
+    Long subscribePolicy(
+            Long athleteId,
+            PolicySubscribeRequest request);
 
     /**
      * 계약 갱신: 새 계약(ACTIVE, 이전 계약 연결) 생성, 기존 계약은 RENEWED. 양쪽 모두 이력 기록.

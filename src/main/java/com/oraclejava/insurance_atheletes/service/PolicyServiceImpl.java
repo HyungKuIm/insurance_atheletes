@@ -35,6 +35,7 @@ public class PolicyServiceImpl implements PolicyService {
     private final ConsultationRepository consultationRepository;
     private final PSHistoriesRepository historiesRepository;
     private final ProductsRepository productsRepository;
+    private final AthleteRepository athleteRepository;
 
     // ===================== 목록 =====================
 
@@ -178,6 +179,85 @@ public class PolicyServiceImpl implements PolicyService {
             policy.changeStatus(after);
             historiesRepository.save(PSHistories.of(policy, before, after, "관리자 수정"));
         }
+    }
+
+    @Override
+    @Transactional
+    public Long subscribePolicy(Long athleteId, PolicySubscribeRequest request) {
+
+        // 1. 가입 선수 조회
+        Athlete athlete = athleteRepository
+                .findById(athleteId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "선수 정보를 찾을 수 없습니다."
+                        ));
+
+        // 2. 보험 상품 조회
+        Products product = productsRepository
+                .findById(request.productId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "보험상품을 찾을 수 없습니다."
+                        ));
+
+        // 3. 판매 중인 보험상품인지 확인
+        if (!product.isActive()) {
+            throw  new IllegalArgumentException(
+                    "현재 가입할 수 없는 보험상품입니다."
+            );
+        }
+
+        // 4. 보험 계약기간 검증
+        if (request.startDate().isBefore(LocalDate.now())) {
+            throw  new IllegalArgumentException(
+                    "보험 시작일은 오늘 이후여야 합니다."
+            );
+        }
+
+        if (!request.endDate().isAfter(request.startDate())) {
+            throw  new IllegalArgumentException(
+                    "보험 만료일은 시작일 이후여야 합니다."
+            );
+        }
+
+        // 5. 동일 상품의 계약기간 중복 여부 확인
+        if (policiesRepository.existsOverlappingPolicy(
+                athleteId,
+                request.productId(),
+                request.startDate(),
+                request.endDate())) {
+            throw  new IllegalArgumentException(
+                    "동일한 보험상품에 이미 가입되어 있습니다."
+            );
+        }
+
+        // 6. 월 보험료 산정
+        BigDecimal monthlyPremium = product.getBasePremium();
+
+        // 7. 신규 보험계약 생성 및 저장
+        Policies policy = policiesRepository.save(
+                Policies.subscribeOf(
+                        athlete,
+                        nextPolicyNumber(),
+                        product,
+                        request.startDate(),
+                        request.endDate(),
+                        monthlyPremium
+                )
+        );
+
+        // 8. 보험계약 상태 이력 저장
+        historiesRepository.save(
+                PSHistories.of(
+                        policy,
+                        null,
+                        PolicyStatus.ACTIVE,
+                        "신규 보험 가입"
+                )
+        );
+
+        return policy.getPolicyId();
     }
 
     // ===================== 갱신 =====================
