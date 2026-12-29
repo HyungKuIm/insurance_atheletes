@@ -23,9 +23,9 @@ public class PolicyExceptionHandler {
                 ));
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
+    @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<?> handleConflict(
-            IllegalArgumentException e) {
+            IllegalStateException e) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(Map.of(

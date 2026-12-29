@@ -227,7 +227,7 @@ public class PolicyServiceImpl implements PolicyService {
                 request.productId(),
                 request.startDate(),
                 request.endDate())) {
-            throw  new IllegalArgumentException(
+            throw  new IllegalStateException(
                     "동일한 보험상품에 이미 가입되어 있습니다."
             );
         }
