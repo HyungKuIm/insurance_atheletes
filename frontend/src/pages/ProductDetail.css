@@ -1,0 +1,515 @@
+.product-detail-page {
+    min-height: 100vh;
+    background-color: #f7f9fc;
+    color: #1e293b;
+}
+
+.detail-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+}
+
+/*상단 네비게이션*/
+
+.detail-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.detail-navigation a {
+    color: #173d68;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.detail-navigation span {
+    color: #94a3b8;
+}
+
+/*보험상품 메인 배너*/
+
+.detail-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    background: linear-gradient(120deg, #10243e, #24578b);
+    color: white;
+    padding: 48px;
+    border-radius: 20px;
+    margin-bottom: 40px;
+}
+
+.detail-type {
+    display: inline-block;
+    background-color: rgba(255, 255, 255, 0.15);
+    padding: 7px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.detail-hero h1 {
+    font-size: clamp(26px, 4vw, 36px);
+    margin: 0 0 16px;
+    font-weight: 700;
+    color: white;
+}
+
+.detail-description {
+    color: #dbeafe;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.detail-status {
+    margin-top: 25px;
+}
+
+.status-active,
+.status-inactive {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status-active {
+    background-color: #dcfce7;
+    color: #b91c1c;
+}
+
+.status-inactive {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+/*보험료*/
+
+.detail-hero-price {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    min-width: 240px;
+    padding: 25px;
+    border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.detail-hero-price span {
+    font-size: 15px;
+    color: #dbeafe;
+}
+
+.detail-hero-price strong {
+    font-size: 34px;
+    white-space: nowrap;
+}
+
+/*공통 섹션*/
+.detail-section {
+    margin-bottom: 40px;
+}
+
+.detail-section h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.section-description {
+    color: #64748b;
+    font-size: 15px;
+    margin-bottom: 25px;
+}
+
+/*보장항목 카드*/
+.coverage-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.coverage-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 15px;
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.coverage-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+}
+
+.coverage-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 60px;
+    height: 60px;
+    background-color: #edf4ff;
+    color: #24578b;
+    border-radius: 50%;
+    font-size: 25px;
+}
+
+/*보장항목 테이블*/
+
+.coverage-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.coverage-table th {
+    background-color: #edf2f8;
+    color: #334155;
+    padding: 18px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.coverage-table td {
+    padding: 18px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+.coverage-table tr:last-child td {
+    border-bottom: none;
+}
+
+.coverage-table td:last-child {
+    font-weight: 600;
+    color: #173d68;
+}
+
+.coverage-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/*가입 안내사항*/
+.detail-notice {
+    background-color: #edf2f8;
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-bottom: 35px;
+}
+
+.detail-notice h3 {
+    font-size: 17px;
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+
+.detail-notice ul {
+    padding-left: 20px;
+    margin-bottom: 0;
+}
+
+.detail-notice li {
+    font-size: 14px;
+    line-height: 2;
+    color: #64748b;
+}
+
+/*하단 버튼*/
+.detail-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.detail-btn {
+    box-sizing: border-box;
+    min-width: 160px;
+    padding: 16px 25px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+
+}
+
+.btn-outline {
+    background-color: white;
+    border-color: #cbd5e1;
+    color: #475569;
+}
+
+.btn-consult {
+    background-color: white;
+    border-color: #173d68;
+    color: #173d68;
+}
+
+.btn-apply {
+    background-color: #173d68;
+    color: white;
+}
+
+.btn-apply:hover {
+    background-color: #24578b;
+}
+
+.detail-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/*태블릿*/
+
+@media (max-width: 992px) {
+    .coverage-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .detail-hero {
+        padding: 35px;
+    }
+
+    .detail-actions {
+        flex-direction: column;
+    }
+}
+
+/*모바일*/
+@media (max-width: 576px) {
+    .detail-container {
+        padding: 20px 16px 50px;
+    }
+
+    .detail-navigation span {
+        display: none;
+    }
+
+    .detail-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 25px;
+    }
+
+    .detail-hero-price {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        border-left: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .coverage-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ===============================
+   보험가입 영역
+=================================*/
+
+.subscribe-section {
+    margin-top: 30px;
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid #dce4ee;
+    border-radius: 16px;
+}
+
+/*가입영역 제목*/
+.subscribe-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.subscribe-header-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 14px;
+    font-size: 25px;
+}
+
+.subscribe-header h2 {
+    margin: 0 0 6px;
+    font-size: 23px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.subscribe-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/*계약기간 입력*/
+.subscribe-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+
+.subscribe-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.subscribe-form-group label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.subscribe-form-group .required {
+    margin-left: 5px;
+    color: #ef4444;
+}
+
+.subscribe-form-group input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 13px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 16px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+.subscribe-form-group input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/*보험가입 요약*/
+
+.subscribe-summary {
+    padding: 25px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.subscribe-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 0;
+    font-size: 15px;
+}
+
+.subscribe-summary-row span {
+    color: #64748b;
+}
+
+.subscribe-summary-row strong {
+    color: #334155;
+    font-weight: 600;
+    text-align: right;
+}
+
+/*월 납입 보험료*/
+
+.subscribe-premium {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 15px;
+    padding-top: 22px;
+    border-top: 1px solid #dbe3ed;
+}
+
+.subscribe-premium span {
+    color: #1e293b;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.subscribe-premium strong {
+    color: #2563eb;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+/*가입 동의*/
+
+.subscribe-agreement {
+    margin-top: 24px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.subscribe-agreement label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.7;
+    cursor: pointer;
+}
+
+.subscribe-agreement input {
+    flex-shrink: 0;
+    width: 19px;
+    height: 19px;
+    margin: 3px 0 0;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+/*모바일 반응형*/
+
+@media (max-width: 768px) {
+    .subscribe-section {
+        padding: 20px;
+    }
+
+    .subscribe-form-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .subscribe-summary {
+        padding: 18px;
+    }
+
+    .subscribe-premium strong {
+        font-size: 24px;
+    }
+
+    .subscribe-header h2 {
+        font-size: 20px;
+    }
+
+    .subscribe-agreement {
+        padding: 15px;
+    }
+}

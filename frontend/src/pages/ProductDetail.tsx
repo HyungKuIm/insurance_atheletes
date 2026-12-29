@@ -4,7 +4,7 @@ import {
     Link,
     useNavigate
 } from "react-router-dom";
-import "./Products.css";
+import "./ProductDetail.css";
 
 export default function ProductDetail() {
 
@@ -494,7 +494,7 @@ export default function ProductDetail() {
                         </div>
                     </div>
 
-                    <div className="subscribe-argeement">
+                    <div className="subscribe-agreement">
                         <label>
                             <input type="checkbox"
                                 checked={agreed}
