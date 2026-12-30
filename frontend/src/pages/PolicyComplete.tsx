@@ -205,7 +205,7 @@ export default function PolicyComplete() {
                                 결제수단 선택
                             </h6>
 
-                            <div className="mow g-3">
+                            <div className="row g-3">
                                 {[
                                     {
                                         value: "CARD",

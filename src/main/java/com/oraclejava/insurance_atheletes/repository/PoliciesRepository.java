@@ -105,6 +105,7 @@ public interface PoliciesRepository extends JpaRepository<Policies, Long> {
         where p.athlete.athleteId = :athleteId
           and p.product.productId = :productId
           and p.policyStatus in (
+              com.oraclejava.insurance_atheletes.entity.PolicyStatus.PENDING,
               com.oraclejava.insurance_atheletes.entity.PolicyStatus.ACTIVE,
               com.oraclejava.insurance_atheletes.entity.PolicyStatus.OVERDUE    
               )                    
