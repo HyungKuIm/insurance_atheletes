@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.Map;
 
 @RestControllerAdvice(
-        assignableTypes = PolicyRestController.class
+        assignableTypes = PolicyApiController.class
 )
 public class PolicyExceptionHandler {
 

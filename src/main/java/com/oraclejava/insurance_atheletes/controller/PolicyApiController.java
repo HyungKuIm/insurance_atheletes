@@ -1,8 +1,10 @@
 package com.oraclejava.insurance_atheletes.controller;
 
 import com.oraclejava.insurance_atheletes.config.LoginUser;
+import com.oraclejava.insurance_atheletes.dto.PaymentInfoResponse;
 import com.oraclejava.insurance_atheletes.dto.PolicySubscribeRequest;
 import com.oraclejava.insurance_atheletes.dto.SessionUser;
+import com.oraclejava.insurance_atheletes.entity.Policies;
 import com.oraclejava.insurance_atheletes.service.PolicyService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +17,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/policies")
 @RequiredArgsConstructor
-public class PolicyRestController {
+public class PolicyApiController {
 
     private final PolicyService policyService;
 
@@ -42,5 +44,26 @@ public class PolicyRestController {
                         "policyId", policyId,
                         "message", "보험 가입이 완료되었습니다"
                 ));
+    }
+
+    @GetMapping("/{policyId}/payment")
+    public ResponseEntity<?> getPaymentInfo(@PathVariable("policyId") Long policyId,
+                                            @LoginUser SessionUser loginUser) {
+        if (loginUser == null) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of(
+                            "message", "로그인이 필요합니다."
+                    ));
+        }
+
+//        Policies policies = policyService.getPolicy(policyId);
+        PaymentInfoResponse response =
+                policyService.getPaymentInfo(
+                        policyId,
+                        loginUser.athleteId()
+                );
+        return ResponseEntity.ok(response);
+
     }
 }

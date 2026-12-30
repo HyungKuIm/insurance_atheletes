@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 public interface PaymentRepository extends JpaRepository<Payments, Long> {
 
@@ -19,4 +20,11 @@ public interface PaymentRepository extends JpaRepository<Payments, Long> {
 
     /** 계약의 보험료 납부 내역 (최근 납기부터) */
     java.util.List<Payments> findByPolicies_PolicyIdOrderByDueDateDescPaymentIdDesc(Long policyId);
+
+    // 1회차 보험료 조회
+    Optional<Payments> findFirstByPolicies_PolicyIdOrderByDueDateAscPaymentIdAsc(
+            Long policyId
+    );
+
+
 }

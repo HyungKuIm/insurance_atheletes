@@ -216,8 +216,8 @@ export default function ProductDetail() {
             alert("보험가입이 완료되었습니다.");
 
             // 가입 완료 화면으로 이동
-            //navigate(`/policies/complete/${data.policyId}`);
-            navigate("/products");
+            navigate(`/policies/complete/${data.policyId}`);
+            // navigate("/products");
 
 
         } catch (err) {

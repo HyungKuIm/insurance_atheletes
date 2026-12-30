@@ -252,7 +252,7 @@ public class PolicyServiceImpl implements PolicyService {
                 PSHistories.of(
                         policy,
                         null,
-                        PolicyStatus.ACTIVE,
+                        PolicyStatus.PENDING,
                         "신규 보험 가입"
                 )
         );
@@ -317,5 +317,72 @@ public class PolicyServiceImpl implements PolicyService {
         String reason = form.getCancelReason().trim();
         policy.cancel(form.getCanceledDate(), reason);
         historiesRepository.save(PSHistories.of(policy, before, PolicyStatus.CANCELED, reason));
+    }
+
+    @Override
+    public PaymentInfoResponse getPaymentInfo(Long policyId, Long athleteId) {
+        // 1. 보험 계약정보 조회
+        Policies policies = policiesRepository.findById(policyId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "보험 계약정보가 존재하지 않습니다."
+                        )
+                );
+
+        // 2. 보험계약 소유자 확인
+        if (athleteId == null || !Objects.equals(
+                policies.getAthlete().getAthleteId(),
+                athleteId
+        )) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "해당 보험계약의 조회 권한이 없습니다."
+            );
+        }
+
+        // 3. 1회차 보험료 조회
+        Payments payments = paymentRepository
+                .findFirstByPolicies_PolicyIdOrderByDueDateAscPaymentIdAsc(
+                        policyId
+                )
+                .orElse(null);
+
+        // 4. 보험상품 정보 조히
+        Products products = policies.getProduct();
+
+        // 5. DTO 변환
+        return new PaymentInfoResponse(
+                policies.getPolicyId(),
+                policies.getPolicyNumber(),
+                products.getProductName(),
+                products.getCompanies().getCompanyName(),
+                policies.getAthlete().getUser().getName(),
+                policies.getStartDate(),
+                policies.getEndDate(),
+                policies.getPolicyStatus().name(),
+
+                // 보험료 납부정보
+                payments != null
+                        ? payments.getPaymentId() : null,
+
+                1,
+
+                payments != null
+                    ? payments.getPaymentAmount()
+                    : products.getBasePremium(),
+
+                payments != null
+                    ? payments.getDueDate() : null,
+
+                payments != null
+                    ? payments.getPaidAt() : null,
+                payments != null && payments.getPaymentMethod() != null
+                    ? payments.getPaymentMethod().name() : null,
+
+                payments != null
+                    ? payments.getPaymentStatus().name()
+                        : "NOT_CREATED"
+        );
     }
 }

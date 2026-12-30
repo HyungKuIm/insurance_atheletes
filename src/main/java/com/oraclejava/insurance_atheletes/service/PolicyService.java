@@ -65,4 +65,6 @@ public interface PolicyService {
      * @throws IllegalStateException 해지할 수 없는 상태이거나 입력값 오류
      */
     void cancelPolicy(Long policyId, PolicyCancelForm form);
+
+    PaymentInfoResponse getPaymentInfo(Long policyId, Long athleteId);
 }

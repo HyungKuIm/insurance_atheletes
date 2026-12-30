@@ -104,7 +104,7 @@ public class Policies {
         policy.startDate = startDate;
         policy.endDate = endDate;
         policy.monthlyPremium = monthlyPremium;
-        policy.policyStatus = PolicyStatus.ACTIVE; // 가입심사는 회원가입시 진행함으로
+        policy.policyStatus = PolicyStatus.PENDING; // 초기가입시 가입심사중으로
 
         policy.policies = null;  // 신규 계약이므로 이전 계약 없음
         policy.createdAt = LocalDateTime.now();

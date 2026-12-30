@@ -7,3 +7,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: none
+logging:
+  level:
+    com.oraclejava: WARN
+    root: INFO
