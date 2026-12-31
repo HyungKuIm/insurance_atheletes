@@ -257,6 +257,16 @@ public class PolicyServiceImpl implements PolicyService {
                 )
         );
 
+        // 9. 1회차 보험료 납부정보 생성
+        Payments firstPayment = Payments.create(
+                policy,
+                monthlyPremium,
+                LocalDate.now()
+        );
+
+        // 납부정보 저장
+        paymentRepository.save(firstPayment);
+
         return policy.getPolicyId();
     }
 
@@ -346,7 +356,12 @@ public class PolicyServiceImpl implements PolicyService {
                 .findFirstByPolicies_PolicyIdOrderByDueDateAscPaymentIdAsc(
                         policyId
                 )
-                .orElse(null);
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "보험료 납부정보가 존재하지 않습니다."
+                        )
+                );
 
         // 4. 보험상품 정보 조히
         Products products = policies.getProduct();
@@ -363,26 +378,17 @@ public class PolicyServiceImpl implements PolicyService {
                 policies.getPolicyStatus().name(),
 
                 // 보험료 납부정보
-                payments != null
-                        ? payments.getPaymentId() : null,
-
+                payments.getPaymentId(),
                 1,
+                payments.getPaymentAmount(),
+                payments.getDueDate(),
+                payments.getPaidAt(),
 
-                payments != null
-                    ? payments.getPaymentAmount()
-                    : products.getBasePremium(),
+                payments.getPaymentMethod() != null
+                        ? payments.getPaymentMethod().name()
+                        : null,
 
-                payments != null
-                    ? payments.getDueDate() : null,
-
-                payments != null
-                    ? payments.getPaidAt() : null,
-                payments != null && payments.getPaymentMethod() != null
-                    ? payments.getPaymentMethod().name() : null,
-
-                payments != null
-                    ? payments.getPaymentStatus().name()
-                        : "NOT_CREATED"
+                payments.getPaymentStatus().name()
         );
     }
 }

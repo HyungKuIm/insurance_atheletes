@@ -8,11 +8,11 @@ export interface PaymentInfo {
     endDate: string;
     policyStatus: string;
 
-    paymentId: number | null;
+    paymentId: number;
     installmentNo: number;
     premiumAmount: number;
-    dueDate: string | null;
-    paidAt: string | null;
-    paymentMethod: string | null;
+    // dueDate: string | null;
+    // paidAt: string | null;
+    // paymentMethod: string | null;
     paymentStatus: string;
 }
